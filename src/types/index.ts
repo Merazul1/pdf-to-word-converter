@@ -7,6 +7,8 @@ export interface FileQueueItem {
   size: number;
   totalPages?: number;
   selectedPages?: string; // e.g. "all" or "1-3, 5"
+  isPasswordProtected?: boolean;
+  password?: string;
   status: ConversionStatus;
   progress: number; // 0 - 100
   statusMessage: string;

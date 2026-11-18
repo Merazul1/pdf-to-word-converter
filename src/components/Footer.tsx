@@ -71,6 +71,15 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               </li>
               <li>
                 <a
+                  href="/convert-locked-pdf-to-word"
+                  onClick={(e) => handleLink(e, '/convert-locked-pdf-to-word')}
+                  className="text-slate-500 hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400 transition-colors"
+                >
+                  Convert Locked PDF
+                </a>
+              </li>
+              <li>
+                <a
                   href="/pdf-to-docx"
                   onClick={(e) => handleLink(e, '/pdf-to-docx')}
                   className="text-slate-500 hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400 transition-colors"
@@ -102,27 +111,52 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
           {/* Col 3: Resources & Guides */}
           <div>
             <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white mb-3">
-              Resources &amp; Guide
+              Knowledge Base &amp; Guides
             </h4>
             <ul className="space-y-2 text-xs sm:text-sm">
               <li>
-                <a href="#how-it-works" className="text-slate-500 hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400 transition-colors">
-                  How to Convert
+                <a
+                  href="/guides"
+                  onClick={(e) => handleLink(e, '/guides')}
+                  className="text-blue-600 dark:text-blue-400 font-bold hover:underline"
+                >
+                  All Technical Guides &rarr;
                 </a>
               </li>
               <li>
-                <a href="#features" className="text-slate-500 hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400 transition-colors">
-                  Features &amp; Security
+                <a
+                  href="/guides/how-to-convert-pdf-to-word-without-losing-formatting"
+                  onClick={(e) => handleLink(e, '/guides/how-to-convert-pdf-to-word-without-losing-formatting')}
+                  className="text-slate-500 hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400 transition-colors"
+                >
+                  Keep Format &amp; Typography
                 </a>
               </li>
               <li>
-                <a href="#guide" className="text-slate-500 hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400 transition-colors">
-                  Format Preservation Guide
+                <a
+                  href="/guides/client-side-vs-server-pdf-conversion-security"
+                  onClick={(e) => handleLink(e, '/guides/client-side-vs-server-pdf-conversion-security')}
+                  className="text-slate-500 hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400 transition-colors"
+                >
+                  WebAssembly Privacy Guide
                 </a>
               </li>
               <li>
-                <a href="#faq" className="text-slate-500 hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400 transition-colors">
-                  Frequently Asked Questions
+                <a
+                  href="/guides/how-to-convert-password-protected-pdf-to-word"
+                  onClick={(e) => handleLink(e, '/guides/how-to-convert-password-protected-pdf-to-word')}
+                  className="text-slate-500 hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400 transition-colors"
+                >
+                  Password &amp; Decryption Guide
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/guides/scanned-pdf-ocr-conversion-guide"
+                  onClick={(e) => handleLink(e, '/guides/scanned-pdf-ocr-conversion-guide')}
+                  className="text-slate-500 hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400 transition-colors"
+                >
+                  OCR &amp; Scanned PDF Guide
                 </a>
               </li>
             </ul>

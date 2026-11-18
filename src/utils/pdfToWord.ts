@@ -147,18 +147,46 @@ export function parsePageRange(rangeStr: string, totalPages: number): number[] {
   return result.length > 0 ? result : Array.from({ length: totalPages }, (_, i) => i + 1);
 }
 
-/**
- * Inspects a PDF file and returns its total page count.
- */
-export async function getPdfPageCount(file: File): Promise<number> {
-  const arrayBuffer = await file.arrayBuffer();
-  const loadingTask = pdfjsLib.getDocument({ data: new Uint8Array(arrayBuffer) });
-  const pdfDoc = await loadingTask.promise;
-  return pdfDoc.numPages;
+export interface PdfFileInfo {
+  numPages: number;
+  isPasswordProtected: boolean;
 }
 
 /**
- * Main PDF to Word (DOCX) conversion function.
+ * Inspects a PDF file and returns its total page count and whether it requires a password.
+ */
+export async function getPdfInfo(file: File, password?: string): Promise<PdfFileInfo> {
+  const arrayBuffer = await file.arrayBuffer();
+  try {
+    const loadingTask = pdfjsLib.getDocument({
+      data: new Uint8Array(arrayBuffer),
+      password: password || undefined,
+    });
+    const pdfDoc = await loadingTask.promise;
+    return { numPages: pdfDoc.numPages, isPasswordProtected: false };
+  } catch (err: any) {
+    if (
+      err.name === 'PasswordException' ||
+      err.code === 1 ||
+      err.code === 2 ||
+      err.message?.toLowerCase().includes('password')
+    ) {
+      return { numPages: 0, isPasswordProtected: true };
+    }
+    throw err;
+  }
+}
+
+/**
+ * Inspects a PDF file and returns its total page count.
+ */
+export async function getPdfPageCount(file: File, password?: string): Promise<number> {
+  const info = await getPdfInfo(file, password);
+  return info.numPages;
+}
+
+/**
+ * Main PDF to Word (DOCX) conversion function with optional password decryption.
  */
 export async function convertPdfToDocx(
   file: File,
@@ -169,13 +197,35 @@ export async function convertPdfToDocx(
     detectTables: true,
     detectHeadings: true,
   },
-  onProgress?: ConversionProgressCallback
+  onProgress?: ConversionProgressCallback,
+  password?: string
 ): Promise<{ docxBlob: Blob; textPreview: string }> {
-  onProgress?.(5, 'Reading PDF document...');
+  onProgress?.(5, password ? 'Decrypting & reading PDF document...' : 'Reading PDF document...');
   const arrayBuffer = await file.arrayBuffer();
 
-  const loadingTask = pdfjsLib.getDocument({ data: new Uint8Array(arrayBuffer) });
-  const pdfDoc = await loadingTask.promise;
+  let pdfDoc: pdfjsLib.PDFDocumentProxy;
+  try {
+    const loadingTask = pdfjsLib.getDocument({
+      data: new Uint8Array(arrayBuffer),
+      password: password || undefined,
+    });
+    pdfDoc = await loadingTask.promise;
+  } catch (err: any) {
+    if (
+      err.name === 'PasswordException' ||
+      err.code === 1 ||
+      err.code === 2 ||
+      err.message?.toLowerCase().includes('password')
+    ) {
+      throw new Error(
+        password
+          ? 'Incorrect PDF password. Please verify and enter the valid password.'
+          : 'This PDF is password-protected. Please enter the password to convert it.'
+      );
+    }
+    throw err;
+  }
+
   const totalPages = pdfDoc.numPages;
 
   const targetPages = parsePageRange(selectedPagesStr, totalPages);

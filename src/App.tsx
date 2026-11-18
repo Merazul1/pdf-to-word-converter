@@ -13,14 +13,19 @@ import { ScannedPageContent } from './components/ScannedPageContent';
 import { NoSignUpPageContent } from './components/NoSignUpPageContent';
 import { WithoutChangingFormatPageContent } from './components/WithoutChangingFormatPageContent';
 import { SpanishPageContent } from './components/SpanishPageContent';
+import { LockedPdfPageContent } from './components/LockedPdfPageContent';
 import { FaqSection } from './components/FaqSection';
 import { Footer } from './components/Footer';
 import { PrivacyPolicy } from './components/PrivacyPolicy';
 import { TermsOfService } from './components/TermsOfService';
 import { AboutUs } from './components/AboutUs';
 import { ContactUs } from './components/ContactUs';
+import { GuidesHub } from './components/GuidesHub';
+import { GuideArticle } from './components/GuideArticle';
+import { GUIDES_DATA } from './data/guidesData';
 import {
   convertPdfToDocx,
+  getPdfInfo,
   getPdfPageCount,
 } from './utils/pdfToWord';
 import {
@@ -37,17 +42,20 @@ import {
   FileCheck2,
   SlidersHorizontal,
   Sparkles,
+  Lock,
 } from 'lucide-react';
 
 export const App: React.FC = () => {
   // Path & Routing state
   const isRecognizedPath = (p: string) => {
+    if (p === '/guides' || p.startsWith('/guides/')) return true;
     return [
       '/',
       '/pdf-to-docx',
       '/scanned-pdf-to-word',
       '/pdf-to-word-no-sign-up',
       '/pdf-to-word-without-changing-format',
+      '/convert-locked-pdf-to-word',
       '/es/convertir-pdf-a-word',
       '/privacy-policy',
       '/terms-of-service',
@@ -134,6 +142,10 @@ export const App: React.FC = () => {
       title = 'Convert PDF to Word Free (Without Changing Format) - PDFtoWordFree';
       description = 'Convert PDF to Word free online without changing format at pdftowordfree.org. Preserves exact tables, font styles, headings, and alignments with 100% in-browser privacy.';
       canonical = 'https://www.pdftowordfree.org/pdf-to-word-without-changing-format';
+    } else if (currentPath === '/convert-locked-pdf-to-word') {
+      title = 'Convert Locked PDF to Word Free (Password Protected) - PDFtoWordFree';
+      description = 'Convert locked or password-protected PDF to Word DOCX free online. In-browser client-side decryption with zero server uploads and 100% confidentiality.';
+      canonical = 'https://www.pdftowordfree.org/convert-locked-pdf-to-word';
     } else if (currentPath === '/pdf-to-docx') {
       title = 'Convert PDF to DOCX Free (No Sign Up & 100% Private) - PDFtoWordFree';
       description = 'Convert PDF to DOCX free online with no sign up. Fast, high accuracy layout preservation, 100% in-browser privacy with zero server uploads.';
@@ -142,6 +154,18 @@ export const App: React.FC = () => {
       title = 'Convert Scanned PDF to Word (OCR Free) - PDFtoWordFree';
       description = 'Convert scanned PDF to Word DOCX free online. Extract selectable and editable text, tables, and headings from scanned documents and images with zero uploads.';
       canonical = 'https://www.pdftowordfree.org/scanned-pdf-to-word';
+    } else if (currentPath === '/guides') {
+      title = 'PDF & Document Conversion Guides - PDFtoWordFree.org';
+      description = 'Explore authoritative technical guides, typography preservation tutorials, security research, and practical walkthroughs by the PDFtoWordFree engineering team.';
+      canonical = 'https://www.pdftowordfree.org/guides';
+    } else if (currentPath.startsWith('/guides/')) {
+      const slug = currentPath.replace(/^\/guides\//, '');
+      const article = GUIDES_DATA.find((g) => g.slug === slug);
+      if (article) {
+        title = `${article.metaTitle} - PDFtoWordFree`;
+        description = article.description;
+        canonical = `https://www.pdftowordfree.org/guides/${article.slug}`;
+      }
     }
 
     document.title = title;
@@ -192,12 +216,23 @@ export const App: React.FC = () => {
 
     for (const item of newItems) {
       try {
-        const pages = await getPdfPageCount(item.file);
+        const info = await getPdfInfo(item.file);
         setQueue((prev) =>
-          prev.map((q) => (q.id === item.id ? { ...q, totalPages: pages } : q))
+          prev.map((q) =>
+            q.id === item.id
+              ? {
+                  ...q,
+                  totalPages: info.numPages,
+                  isPasswordProtected: info.isPasswordProtected,
+                  statusMessage: info.isPasswordProtected
+                    ? 'Password protected (enter password below)'
+                    : 'Ready to convert',
+                }
+              : q
+          )
         );
       } catch (e) {
-        console.warn('Could not determine page count for', item.name, e);
+        console.warn('Could not determine PDF info for', item.name, e);
       }
     }
   }, []);
@@ -208,9 +243,20 @@ export const App: React.FC = () => {
     );
   };
 
+  const handleUpdatePassword = (id: string, password: string) => {
+    setQueue((prev) =>
+      prev.map((item) => (item.id === id ? { ...item, password } : item))
+    );
+  };
+
   const handleConvertSingle = async (id: string) => {
     const target = queue.find((item) => item.id === id);
     if (!target || target.status === 'completed') return;
+
+    if (target.isPasswordProtected && !target.password) {
+      showToast(`Please enter the password for "${target.name}" to unlock it.`);
+      return;
+    }
 
     const startTime = performance.now();
 
@@ -221,7 +267,9 @@ export const App: React.FC = () => {
               ...item,
               status: 'reading',
               progress: 5,
-              statusMessage: 'Reading PDF document...',
+              statusMessage: target.isPasswordProtected
+                ? 'Decrypting and reading PDF...'
+                : 'Reading PDF document...',
             }
           : item
       )
@@ -250,7 +298,8 @@ export const App: React.FC = () => {
                 : item
             )
           );
-        }
+        },
+        target.password
       );
 
       const endTime = performance.now();
@@ -340,6 +389,18 @@ export const App: React.FC = () => {
           <AboutUs onNavigate={handleNavigate} />
         ) : currentPath === '/contact' ? (
           <ContactUs onNavigate={handleNavigate} />
+        ) : currentPath === '/guides' ? (
+          <GuidesHub onNavigate={handleNavigate} />
+        ) : currentPath.startsWith('/guides/') ? (
+          (() => {
+            const slug = currentPath.replace(/^\/guides\//, '');
+            const article = GUIDES_DATA.find((g) => g.slug === slug);
+            return article ? (
+              <GuideArticle article={article} onNavigate={handleNavigate} />
+            ) : (
+              <GuidesHub onNavigate={handleNavigate} />
+            );
+          })()
         ) : (
           <>
             {/* Hero & Converter Container */}
@@ -383,6 +444,18 @@ export const App: React.FC = () => {
                       </h1>
                       <p className="mt-5 text-base sm:text-xl text-slate-600 dark:text-slate-400 max-w-2xl mx-auto leading-relaxed">
                         Keep your original typography, multi-column tables, line baselines, bullet points, and margins 100% intact with zero server uploads.
+                      </p>
+                    </>
+                  ) : currentPath === '/convert-locked-pdf-to-word' ? (
+                    <>
+                      <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-slate-900 dark:text-white tracking-tight leading-[1.15]">
+                        Convert <span className="text-amber-500">Locked PDF</span> to{' '}
+                        <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-500">
+                          Word Online
+                        </span>
+                      </h1>
+                      <p className="mt-5 text-base sm:text-xl text-slate-600 dark:text-slate-400 max-w-2xl mx-auto leading-relaxed">
+                        Decrypt password-protected or restricted PDF documents and export editable Word (DOCX) files with 100% in-browser confidentiality.
                       </p>
                     </>
                   ) : currentPath === '/pdf-to-docx' ? (
@@ -457,41 +530,45 @@ export const App: React.FC = () => {
                   </div>
                 </div>
 
-                {/* DropZone Section */}
-                <div className="mb-8">
-                  <DropZone
-                    onFilesSelected={handleFilesSelected}
-                    onLoadSample={handleLoadSample}
-                    isProcessing={isConvertingAny}
-                  />
-                </div>
-
-                {/* Queue & Conversion Action Area */}
-                {queue.length > 0 && (
-                  <div className="space-y-4 animate-fadeIn">
-                    <BatchActionBar
-                      items={queue}
-                      onConvertAll={handleConvertAll}
-                      onDownloadAllZip={handleDownloadAllZip}
-                      onClearAll={handleClearAll}
-                      isConvertingAny={isConvertingAny}
+                {/* Interactive Tool Area - Designated functional container */}
+                <div id="interactive-converter-tool" aria-label="Interactive File Conversion Utility">
+                  {/* DropZone Section */}
+                  <div className="mb-8">
+                    <DropZone
+                      onFilesSelected={handleFilesSelected}
+                      onLoadSample={handleLoadSample}
+                      isProcessing={isConvertingAny}
                     />
-
-                    <div className="space-y-3">
-                      {queue.map((item) => (
-                        <FileItemCard
-                          key={item.id}
-                          item={item}
-                          onConvert={handleConvertSingle}
-                          onRemove={handleRemoveFile}
-                          onDownload={downloadDocx}
-                          onPreviewText={(target) => setPreviewItem(target)}
-                          onUpdatePages={handleUpdatePages}
-                        />
-                      ))}
-                    </div>
                   </div>
-                )}
+
+                  {/* Queue & Conversion Action Area */}
+                  {queue.length > 0 && (
+                    <div className="space-y-4 animate-fadeIn">
+                      <BatchActionBar
+                        items={queue}
+                        onConvertAll={handleConvertAll}
+                        onDownloadAllZip={handleDownloadAllZip}
+                        onClearAll={handleClearAll}
+                        isConvertingAny={isConvertingAny}
+                      />
+
+                      <div className="space-y-3">
+                        {queue.map((item) => (
+                          <FileItemCard
+                            key={item.id}
+                            item={item}
+                            onConvert={handleConvertSingle}
+                            onRemove={handleRemoveFile}
+                            onDownload={downloadDocx}
+                            onPreviewText={(target) => setPreviewItem(target)}
+                            onUpdatePages={handleUpdatePages}
+                            onUpdatePassword={handleUpdatePassword}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
               </div>
             </section>
 
@@ -508,6 +585,13 @@ export const App: React.FC = () => {
             ) : currentPath === '/pdf-to-word-without-changing-format' ? (
               <>
                 <WithoutChangingFormatPageContent />
+                <HowItWorksSection />
+                <ComparisonSection />
+                <FaqSection />
+              </>
+            ) : currentPath === '/convert-locked-pdf-to-word' ? (
+              <>
+                <LockedPdfPageContent />
                 <HowItWorksSection />
                 <ComparisonSection />
                 <FaqSection />

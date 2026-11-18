@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { GUIDES } from './guidesContent.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -23,7 +24,19 @@ const subpages = [
     canonical: 'https://www.pdftowordfree.org/pdf-to-word-no-sign-up',
     h1: 'PDF to Word Converter <span style="color: #059669;">No Sign Up &amp; No Account</span> (100% Free)',
     intro: 'Convert any PDF into editable Microsoft Word (DOCX) format with zero registration, no account needed, no email address, and no subscription trials.',
-    bodyText: 'Most PDF converters force you into email registration or 7-day trials to sell subscriptions. PDFtoWordFree converts your documents locally in your browser memory — 100% private, sign-up free, no account needed, and free forever.'
+    articleTitle: 'Why We Offer 100% Free PDF to Word Conversion Without Sign Up or Accounts',
+    articleHtml: `
+      <section style="margin-bottom: 24px;">
+        <h3 style="font-size: 20px; font-weight: 700; color: #0f172a; margin-bottom: 12px;">The Problem with Modern Online Converters</h3>
+        <p style="margin-bottom: 12px;">Most file conversion websites lure users in with promises of free services, only to gatekeep the converted document behind an account creation screen, an email verification wall, or a 7-day credit card trial. Once you submit your email, it is routinely used for aggressive marketing newsletters or sold to data brokers.</p>
+        <p>At <strong>PDFtoWordFree.org</strong>, we believe basic document utility should be universally accessible, frictionless, and respectful of personal privacy. We never ask for your name, email address, password, or credit card details.</p>
+      </section>
+      <section style="margin-bottom: 24px;">
+        <h3 style="font-size: 20px; font-weight: 700; color: #0f172a; margin-bottom: 12px;">How In-Browser Conversion Enables Zero Sign Up</h3>
+        <p style="margin-bottom: 12px;">Traditional websites force accounts because their cloud servers incur high bandwidth and processing costs for each uploaded document. They restrict anonymous visitors to keep server bills low.</p>
+        <p>Because PDFtoWordFree runs on <strong>client-side WebAssembly</strong>, your own browser's CPU processes the file. We do not incur server processing overhead per conversion, allowing us to offer unlimited, anonymous, 100% free document conversion forever.</p>
+      </section>
+    `
   },
   {
     dir: 'pdf-to-word-without-changing-format',
@@ -33,7 +46,43 @@ const subpages = [
     canonical: 'https://www.pdftowordfree.org/pdf-to-word-without-changing-format',
     h1: 'Convert PDF to Word <span style="color: #2563eb;">Without Changing Format</span>',
     intro: 'Preserve exact typography, multi-column tables, line baselines, bullet points, and page margins when converting PDF to Word (DOCX).',
-    bodyText: 'Unlike standard converters that break layouts and scramble tables, PDFtoWordFree uses in-memory coordinate analysis to maintain exact fonts, alignments, margins, and tables with zero server uploads.'
+    articleTitle: 'Preserving Layouts, Tables & Margins: The Complete Technical Overview',
+    articleHtml: `
+      <section style="margin-bottom: 24px;">
+        <h3 style="font-size: 20px; font-weight: 700; color: #0f172a; margin-bottom: 12px;">The Core Challenge: Absolute Positioning vs. Flow XML</h3>
+        <p style="margin-bottom: 12px;">PDFs store visual elements at strict X and Y coordinates on a static page. Word documents use flow-based paragraphs and tables. Standard converters simply place every sentence in a floating text box, making the document impossible to edit.</p>
+        <p>PDFtoWordFree uses advanced coordinate clustering to analyze horizontal baselines, line spacing, and column margins. The result is real Microsoft Word paragraphs (<code>&lt;w:p&gt;</code>) and native tables (<code>&lt;w:tbl&gt;</code>) that flow smoothly as you type.</p>
+      </section>
+      <section style="margin-bottom: 24px;">
+        <h3 style="font-size: 20px; font-weight: 700; color: #0f172a; margin-bottom: 12px;">How to Ensure Maximum Layout Accuracy</h3>
+        <ul style="margin-left: 20px; line-height: 1.8;">
+          <li>Use vector-based PDFs exported directly from digital software rather than low-resolution paper scans.</li>
+          <li>Ensure standard fonts (Arial, Calibri, Times New Roman) are used for instant matching.</li>
+          <li>Our engine automatically maps table columns into percentage-width grid cells for flawless resizing.</li>
+        </ul>
+      </section>
+    `
+  },
+  {
+    dir: 'convert-locked-pdf-to-word',
+    title: 'Convert Locked PDF to Word Free (Password Protected) - PDFtoWordFree',
+    metaTitle: 'Convert Locked PDF to Word Free (Password Protected) - PDFtoWordFree',
+    description: 'Convert locked or password-protected PDF to Word DOCX free online. In-browser client-side decryption with zero server uploads and 100% confidentiality.',
+    canonical: 'https://www.pdftowordfree.org/convert-locked-pdf-to-word',
+    h1: 'Convert <span style="color: #f59e0b;">Locked PDF</span> to <span style="color: #2563eb;">Word Online</span>',
+    intro: 'Decrypt password-protected or restricted PDF documents and export editable Word (DOCX) files with 100% in-browser confidentiality.',
+    articleTitle: 'Client-Side Decryption: How to Convert Password-Protected PDFs Safely',
+    articleHtml: `
+      <section style="margin-bottom: 24px;">
+        <h3 style="font-size: 20px; font-weight: 700; color: #0f172a; margin-bottom: 12px;">Why Cloud Decryption is a Massive Security Risk</h3>
+        <p style="margin-bottom: 12px;">Entering passwords into cloud converter websites means transmitting your secret credentials and confidential document over the internet to an untrusted database. If the server is intercepted, your sensitive data is exposed.</p>
+        <p>PDFtoWordFree solves this with <strong>in-browser cryptographic decryption</strong>. When you enter your document password, Mozilla PDF.js decrypts the AES stream in local RAM. Your password never leaves your device.</p>
+      </section>
+      <section style="margin-bottom: 24px;">
+        <h3 style="font-size: 20px; font-weight: 700; color: #0f172a; margin-bottom: 12px;">Supported Encryption Standards</h3>
+        <p>Our client-side parser supports 40-bit RC4, 128-bit RC4, 128-bit AES, and 256-bit AES (ISO 32000-1 and ISO 32000-2 standards). All editing and printing restrictions are safely unlocked upon conversion to DOCX.</p>
+      </section>
+    `
   },
   {
     dir: 'pdf-to-docx',
@@ -43,7 +92,14 @@ const subpages = [
     canonical: 'https://www.pdftowordfree.org/pdf-to-docx',
     h1: 'Convert <span style="color: #ef4444;">PDF</span> to <span style="color: #2563eb;">DOCX Online</span> Free',
     intro: 'Transform any PDF document into standard Microsoft Word Office OpenXML (.docx) format with high accuracy and 100% client-side privacy.',
-    bodyText: 'The .docx format is the official international standard (ISO/IEC 29500) for word processing. Our in-browser converter automatically reconstructs paragraphs, headings, bullet points, font weights, and multi-column tables with zero server uploads.'
+    articleTitle: 'Understanding the ISO/IEC 29500 Office OpenXML (.docx) Standard',
+    articleHtml: `
+      <section style="margin-bottom: 24px;">
+        <h3 style="font-size: 20px; font-weight: 700; color: #0f172a; margin-bottom: 12px;">Why .DOCX is Superior to Legacy .DOC</h3>
+        <p style="margin-bottom: 12px;">The modern <code>.docx</code> format is a zipped collection of XML files adhering to the international ISO/IEC 29500 specification. Unlike binary <code>.doc</code> files, OpenXML documents are robust, cross-platform, resistant to file corruption, and seamlessly editable across Microsoft Word, Google Docs, Apple Pages, and LibreOffice.</p>
+        <p>PDFtoWordFree compiles standard XML trees (including <code>document.xml</code>, <code>styles.xml</code>, and <code>numbering.xml</code>) directly in browser memory to ensure universal compatibility.</p>
+      </section>
+    `
   },
   {
     dir: 'scanned-pdf-to-word',
@@ -53,7 +109,14 @@ const subpages = [
     canonical: 'https://www.pdftowordfree.org/scanned-pdf-to-word',
     h1: 'Convert <span style="color: #9333ea;">Scanned PDF</span> to <span style="color: #2563eb;">Word (DOCX)</span> Free',
     intro: 'Extract selectable, editable text, headings, and tabular data from scanned paper documents, receipts, contracts, and image-based PDFs.',
-    bodyText: 'Scanned PDFs often wrap document images in a container without selectable text. PDFtoWordFree extracts font coordinates and text baselines embedded by scanners, converting them into editable Word paragraphs with 100% confidentiality.'
+    articleTitle: 'How to Extract Text from Scanned PDFs and Photos with OCR',
+    articleHtml: `
+      <section style="margin-bottom: 24px;">
+        <h3 style="font-size: 20px; font-weight: 700; color: #0f172a; margin-bottom: 12px;">Vector vs. Raster Scans</h3>
+        <p style="margin-bottom: 12px;">When a scanner creates a PDF, it produces a photograph of paper without real font characters. Trying to highlight text results in selecting the entire page image. Optical Character Recognition (OCR) translates visual pixel patterns into true Unicode characters.</p>
+        <p>For best results, scan documents at 300 DPI in grayscale or true color. Ensure high contrast between text and background paper to prevent character misrecognition.</p>
+      </section>
+    `
   },
   {
     dir: 'es/convertir-pdf-a-word',
@@ -64,7 +127,14 @@ const subpages = [
     canonical: 'https://www.pdftowordfree.org/es/convertir-pdf-a-word',
     h1: 'Convertir <span style="color: #ef4444;">PDF</span> a <span style="color: #2563eb;">Word Online Gratis</span>',
     intro: 'Convierte tus documentos PDF a archivos Word editables (DOCX) en segundos con total privacidad en el navegador. Sin registro ni límites.',
-    bodyText: 'Conversor de PDF a Word gratis, rápido y 100% seguro. Convierte documentos PDF a formato Microsoft Word (.docx) editable directamente desde tu navegador sin instalar programas y sin subir archivos a servidores externos.'
+    articleTitle: 'Conversor de PDF a Word 100% Gratuito y Privado en tu Navegador',
+    articleHtml: `
+      <section style="margin-bottom: 24px;">
+        <h3 style="font-size: 20px; font-weight: 700; color: #0f172a; margin-bottom: 12px;">¿Por qué elegir PDFtoWordFree.org?</h3>
+        <p style="margin-bottom: 12px;">A diferencia de otros conversores en línea que suben tus archivos personales a servidores en la nube desconocidos, PDFtoWordFree opera completamente en tu navegador. Tus contratos, declaraciones y tareas nunca salen de tu ordenador o teléfono.</p>
+        <p>Sin cuentas, sin correos electrónicos y sin marcas de agua. Obtén un archivo Microsoft Word (.docx) perfectamente editable conservando fuentes, tablas y encabezados originales.</p>
+      </section>
+    `
   },
   {
     dir: 'privacy-policy',
@@ -74,7 +144,17 @@ const subpages = [
     canonical: 'https://www.pdftowordfree.org/privacy-policy',
     h1: 'Privacy Policy &bull; <span style="color: #2563eb;">PDFtoWordFree</span>',
     intro: 'Our zero-server document privacy guarantee. Learn how client-side WebAssembly conversion protects your confidential data, alongside our Google AdSense and cookie disclosures.',
-    bodyText: 'At PDFtoWordFree.org, your files are never uploaded to any remote server. All document text parsing, font baseline extraction, and Word (.docx) generation occur entirely in your local browser memory. We adhere strictly to GDPR, CCPA, and Google AdSense publisher transparency policies.'
+    articleTitle: 'Comprehensive Privacy Policy &amp; Advertising Transparency',
+    articleHtml: `
+      <section style="margin-bottom: 24px;">
+        <h3 style="font-size: 20px; font-weight: 700; color: #0f172a; margin-bottom: 12px;">1. Zero-Server Privacy Guarantee</h3>
+        <p style="margin-bottom: 12px;">At PDFtoWordFree.org, your files are never uploaded to any remote server. All parsing, text extraction, and Word document generation happen strictly in your device's browser memory.</p>
+        <h3 style="font-size: 20px; font-weight: 700; color: #0f172a; margin-bottom: 12px;">2. Google AdSense &amp; Third-Party Cookies</h3>
+        <p style="margin-bottom: 12px;">We use Google AdSense to serve ads. Google may use cookies to serve personalized ads based on prior visits. Users may opt out at <a href="https://adssettings.google.com/">Google Ads Settings</a> or <a href="https://www.aboutads.info/choices/">aboutads.info</a>.</p>
+        <h3 style="font-size: 20px; font-weight: 700; color: #0f172a; margin-bottom: 12px;">3. GDPR &amp; CCPA Compliance</h3>
+        <p>Because we do not store, collect, or transmit personal document data, your data privacy rights are strictly safeguarded under international regulations.</p>
+      </section>
+    `
   },
   {
     dir: 'terms-of-service',
@@ -84,7 +164,15 @@ const subpages = [
     canonical: 'https://www.pdftowordfree.org/terms-of-service',
     h1: 'Terms of Service &bull; <span style="color: #2563eb;">PDFtoWordFree</span>',
     intro: 'User agreement, document copyright ownership, acceptable usage, and disclaimers for pdftowordfree.org free online document tools.',
-    bodyText: 'By using PDFtoWordFree.org, you retain full and exclusive ownership of all uploaded and converted files. Review our service scope, acceptable usage policy, and liability limitations.'
+    articleTitle: 'Terms of Service &amp; Usage Agreement',
+    articleHtml: `
+      <section style="margin-bottom: 24px;">
+        <h3 style="font-size: 20px; font-weight: 700; color: #0f172a; margin-bottom: 12px;">1. Service Description &amp; Document Ownership</h3>
+        <p style="margin-bottom: 12px;">PDFtoWordFree provides free in-browser document conversion tools. You retain 100% intellectual property rights and full ownership over all documents processed using our service.</p>
+        <h3 style="font-size: 20px; font-weight: 700; color: #0f172a; margin-bottom: 12px;">2. Acceptable Use</h3>
+        <p>You agree not to use our service for any unlawful purposes or to infringe on copyright or intellectual property rights of third parties.</p>
+      </section>
+    `
   },
   {
     dir: 'about-us',
@@ -94,7 +182,14 @@ const subpages = [
     canonical: 'https://www.pdftowordfree.org/about-us',
     h1: 'About <span style="color: #2563eb;">PDFtoWordFree</span>',
     intro: 'Empowering individuals, students, and businesses worldwide with private, fast, and 100% free document conversion tools without subscriptions or server uploads.',
-    bodyText: 'PDFtoWordFree was built to solve the frustration of paywalls and invasive cloud uploads in document processing. Powered by client-side WebAssembly, our tool processes documents entirely within your device memory with zero latency and 100% confidentiality.'
+    articleTitle: 'Our Mission: Private, Frictionless Document Freedom',
+    articleHtml: `
+      <section style="margin-bottom: 24px;">
+        <h3 style="font-size: 20px; font-weight: 700; color: #0f172a; margin-bottom: 12px;">Why We Built PDFtoWordFree</h3>
+        <p style="margin-bottom: 12px;">Every day, millions of students, job seekers, attorneys, and professionals need to convert PDFs to editable Word documents. Gating basic document tasks behind monthly subscriptions or risky cloud servers is unnecessary in the age of modern WebAssembly.</p>
+        <p>Our team engineered a 100% in-browser conversion engine using client-side WebAssembly and JavaScript compilation, offering zero-latency, private, and free document conversion for everyone.</p>
+      </section>
+    `
   },
   {
     dir: 'contact',
@@ -104,8 +199,62 @@ const subpages = [
     canonical: 'https://www.pdftowordfree.org/contact',
     h1: 'Contact <span style="color: #2563eb;">PDFtoWordFree Team</span>',
     intro: 'Have questions, formatting feedback, or need help with a complex document? Reach out to our engineering and support desk directly.',
-    bodyText: 'Email support@pdftowordfree.org. We respond to all technical inquiries, bug reports, and general feedback within 24 to 48 business hours.'
-  }
+    articleTitle: 'Contact Our Engineering &amp; Support Desk',
+    articleHtml: `
+      <section style="margin-bottom: 24px;">
+        <h3 style="font-size: 20px; font-weight: 700; color: #0f172a; margin-bottom: 12px;">Direct Email Support</h3>
+        <p style="margin-bottom: 12px;">Reach our document processing engineers directly at: <strong><a href="mailto:support@pdftowordfree.org">support@pdftowordfree.org</a></strong>.</p>
+        <p>We review all format bug reports, layout defect submissions, and partnership requests within 24 to 48 business hours.</p>
+      </section>
+    `
+  },
+  // Guides Hub Index Page
+  {
+    dir: 'guides',
+    title: 'PDF & Document Conversion Guides - PDFtoWordFree.org',
+    metaTitle: 'PDF & Document Conversion Guides - PDFtoWordFree.org',
+    description: 'Explore authoritative technical guides, typography preservation tutorials, security research, and practical walkthroughs by the PDFtoWordFree engineering team.',
+    canonical: 'https://www.pdftowordfree.org/guides',
+    h1: 'PDF &amp; Document Conversion <span style="color: #2563eb;">Knowledge Guides</span>',
+    intro: 'In-depth technical guides, formatting tutorials, security research, and practical walkthroughs published by the PDFtoWordFree engineering desk.',
+    articleTitle: 'Authoritative Document Knowledge Base &amp; Technical Library',
+    articleHtml: `
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-bottom: 32px;">
+        ${GUIDES.map(g => `
+          <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 20px;">
+            <span style="font-size: 11px; font-weight: 700; color: #2563eb; background: #eff6ff; padding: 2px 8px; border-radius: 9999px;">${g.category} &bull; ${g.readTime}</span>
+            <h4 style="font-size: 17px; font-weight: 700; color: #0f172a; margin: 10px 0 8px;"><a href="/guides/${g.slug}" style="color: #0f172a; text-decoration: none;">${g.title}</a></h4>
+            <p style="font-size: 13px; color: #64748b; line-height: 1.6; margin-bottom: 12px;">${g.intro}</p>
+            <a href="/guides/${g.slug}" style="font-size: 13px; font-weight: 700; color: #2563eb; text-decoration: underline;">Read Technical Guide &rarr;</a>
+          </div>
+        `).join('')}
+      </div>
+    `
+  },
+  // 4 Dedicated In-Depth Technical Guide Articles
+  ...GUIDES.map(g => ({
+    dir: `guides/${g.slug}`,
+    title: `${g.metaTitle} - PDFtoWordFree`,
+    metaTitle: `${g.metaTitle} - PDFtoWordFree`,
+    description: g.description,
+    canonical: `https://www.pdftowordfree.org/guides/${g.slug}`,
+    h1: g.title,
+    intro: g.intro,
+    articleTitle: `${g.title} &bull; Technical Publication`,
+    articleHtml: `
+      <div style="margin-bottom: 24px; padding: 12px 16px; background: #f1f5f9; border-radius: 12px; font-size: 13px; color: #475569;">
+        <strong>Category:</strong> ${g.category} &bull; <strong>Reading Time:</strong> ${g.readTime} &bull; <strong>Updated:</strong> ${g.lastUpdated} &bull; <strong>Author:</strong> PDFtoWordFree Engineering Desk
+      </div>
+      <div style="line-height: 1.8; font-size: 15px;">
+        ${g.htmlContent}
+      </div>
+      <div style="margin-top: 32px; padding: 20px; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 16px;">
+        <h4 style="font-size: 16px; font-weight: 700; color: #1e3a8a; margin-bottom: 8px;">Try the In-Browser Converter</h4>
+        <p style="font-size: 13px; color: #1e40af; margin-bottom: 12px;">Put this guide into practice with our 100% free, private in-browser document converter.</p>
+        <a href="/" style="display: inline-block; padding: 10px 20px; background: #2563eb; color: #ffffff; font-weight: 700; border-radius: 10px; text-decoration: none; font-size: 13px;">Convert PDF to Word Free</a>
+      </div>
+    `
+  }))
 ];
 
 for (const page of subpages) {
@@ -141,8 +290,37 @@ for (const page of subpages) {
   html = html.replace(/<h1 style="[^"]*">.*?<\/h1>/i, `<h1 style="font-size: 38px; font-weight: 900; color: #0f172a; margin-bottom: 16px; line-height: 1.2;">${page.h1}</h1>`);
   html = html.replace(/<p style="font-size: 18px; color: #475569; max-width: 680px; margin: 0 auto 32px; line-height: 1.6;">.*?<\/p>/i, `<p style="font-size: 18px; color: #475569; max-width: 680px; margin: 0 auto 32px; line-height: 1.6;">${page.intro}</p>`);
 
+  // If page has custom article title & HTML, replace the editorial article block
+  if (page.articleTitle && page.articleHtml) {
+    const articleRegex = /<article style="text-align: left; margin-top: 48px; border-top: 1px solid #e2e8f0; padding-top: 36px; color: #334155; line-height: 1.7; font-size: 15px;">[\s\S]*?<\/article>/i;
+    const replacementArticle = `
+      <article style="text-align: left; margin-top: 48px; border-top: 1px solid #e2e8f0; padding-top: 36px; color: #334155; line-height: 1.7; font-size: 15px;">
+        <header style="margin-bottom: 24px;">
+          <span style="font-size: 12px; font-weight: 700; color: #2563eb; text-transform: uppercase; letter-spacing: 0.05em; background: #eff6ff; padding: 4px 10px; border-radius: 9999px;">Publisher Content &bull; PDFtoWordFree.org</span>
+          <h2 style="font-size: 26px; font-weight: 800; color: #0f172a; margin-top: 12px; margin-bottom: 8px;">
+            ${page.articleTitle}
+          </h2>
+        </header>
+        ${page.articleHtml}
+        <section style="margin-top: 36px; padding-top: 24px; border-top: 1px solid #e2e8f0;">
+          <h3 style="font-size: 18px; font-weight: 700; color: #0f172a; margin-bottom: 10px;">Explore Our Free Document Tools:</h3>
+          <ul style="font-size: 14px; color: #475569; line-height: 1.8; margin-left: 20px;">
+            <li><a href="/" style="color: #2563eb; font-weight: 600;">PDF to Word Converter</a>: Convert standard PDF documents to editable Microsoft Word format.</li>
+            <li><a href="/pdf-to-word-no-sign-up" style="color: #059669; font-weight: 600;">PDF to Word (No Sign Up)</a>: 100% free conversion without account registration.</li>
+            <li><a href="/convert-locked-pdf-to-word" style="color: #d97706; font-weight: 600;">Convert Locked PDF to Word</a>: Decrypt password-protected or restricted PDFs locally in browser memory.</li>
+            <li><a href="/pdf-to-word-without-changing-format" style="color: #2563eb; font-weight: 600;">Convert Without Changing Format</a>: Preserve original fonts, multi-column tables, line baselines, and margins.</li>
+            <li><a href="/pdf-to-docx" style="color: #2563eb; font-weight: 600;">PDF to DOCX Converter</a>: Generate native ISO-standard Office OpenXML (.docx) files.</li>
+            <li><a href="/scanned-pdf-to-word" style="color: #2563eb; font-weight: 600;">Scanned PDF to Word (OCR)</a>: Extract selectable text, tables, and headings from scanned documents and images.</li>
+            <li><a href="/guides" style="color: #2563eb; font-weight: 600;">Knowledge Base &amp; Technical Guides</a>: Explore in-depth articles on typography, security, and OCR.</li>
+          </ul>
+        </section>
+      </article>
+    `;
+    html = html.replace(articleRegex, replacementArticle);
+  }
+
   fs.writeFileSync(path.join(targetDir, 'index.html'), html, 'utf8');
   console.log(`Generated static SEO page: dist/${page.dir}/index.html`);
 }
 
-console.log('Successfully generated all subpage SEO entry points.');
+console.log('Successfully generated all subpage SEO and Knowledge Base entry points.');
