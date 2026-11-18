@@ -66,6 +66,10 @@ export const FileItemCard: React.FC<FileItemCardProps> = ({
                   <span>{item.totalPages} page{item.totalPages > 1 ? 's' : ''}</span>
                 </>
               )}
+              <span>•</span>
+              <span className="inline-flex items-center gap-1 text-[11px] text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded-md border border-emerald-200/60 dark:border-emerald-900/60 font-medium">
+                <CheckCircle2 className="w-3 h-3 text-emerald-500" /> Format Preserved
+              </span>
               {item.durationMs && item.status === 'completed' && (
                 <>
                   <span>•</span>

@@ -26,6 +26,16 @@ const subpages = [
     bodyText: 'Most PDF converters force you into email registration or 7-day trials to sell subscriptions. PDFtoWordFree converts your documents locally in your browser memory — 100% private, sign-up free, no account needed, and free forever.'
   },
   {
+    dir: 'pdf-to-word-without-changing-format',
+    title: 'Convert PDF to Word Free (Without Changing Format) - PDFtoWordFree',
+    metaTitle: 'Convert PDF to Word Free (Without Changing Format) - PDFtoWordFree',
+    description: 'Convert PDF to Word free online without changing format at pdftowordfree.org. Preserves exact tables, font styles, headings, and alignments with 100% in-browser privacy.',
+    canonical: 'https://www.pdftowordfree.org/pdf-to-word-without-changing-format',
+    h1: 'Convert PDF to Word <span style="color: #2563eb;">Without Changing Format</span>',
+    intro: 'Preserve exact typography, multi-column tables, line baselines, bullet points, and page margins when converting PDF to Word (DOCX).',
+    bodyText: 'Unlike standard converters that break layouts and scramble tables, PDFtoWordFree uses in-memory coordinate analysis to maintain exact fonts, alignments, margins, and tables with zero server uploads.'
+  },
+  {
     dir: 'pdf-to-docx',
     title: 'Convert PDF to DOCX Free (No Sign Up & 100% Private) - PDFtoWordFree',
     metaTitle: 'Convert PDF to DOCX Free (No Sign Up & 100% Private) - PDFtoWordFree',

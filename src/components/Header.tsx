@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { FileText, Moon, Sun, ShieldCheck, ChevronDown, Menu, X, FileCode, ScanText, Sparkles, UserX, Globe } from 'lucide-react';
+import { FileText, Moon, Sun, ShieldCheck, ChevronDown, Menu, X, FileCode, ScanText, Sparkles, UserX, Globe, SlidersHorizontal } from 'lucide-react';
 
 interface HeaderProps {
   isDarkMode: boolean;
@@ -19,6 +19,7 @@ export const Header: React.FC<HeaderProps> = ({
   const tools = [
     { name: 'PDF to Word', path: '/', icon: FileText, desc: 'Convert PDF to editable Word document' },
     { name: 'No Sign Up', path: '/pdf-to-word-no-sign-up', icon: UserX, desc: '100% Free with zero registration or email' },
+    { name: 'Keep Format', path: '/pdf-to-word-without-changing-format', icon: SlidersHorizontal, desc: 'Preserve exact layout, fonts & tables' },
     { name: 'PDF to DOCX', path: '/pdf-to-docx', icon: FileCode, desc: 'Standard Office OpenXML (.docx) format' },
     { name: 'Scanned PDF', path: '/scanned-pdf-to-word', icon: ScanText, desc: 'Extract text from scanned PDFs & images' },
     { name: 'Español', path: '/es/convertir-pdf-a-word', icon: Globe, desc: 'Convertir PDF a Word gratis online' },

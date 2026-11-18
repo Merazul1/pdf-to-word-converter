@@ -62,6 +62,15 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               </li>
               <li>
                 <a
+                  href="/pdf-to-word-without-changing-format"
+                  onClick={(e) => handleLink(e, '/pdf-to-word-without-changing-format')}
+                  className="text-slate-500 hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400 transition-colors"
+                >
+                  Without Changing Format
+                </a>
+              </li>
+              <li>
+                <a
                   href="/pdf-to-docx"
                   onClick={(e) => handleLink(e, '/pdf-to-docx')}
                   className="text-slate-500 hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400 transition-colors"

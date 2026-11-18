@@ -18,6 +18,74 @@ import type { ConversionOptions } from '../types';
 // Configure Mozilla PDF.js worker via public CDN matching installed version
 pdfjsLib.GlobalWorkerOptions.workerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js`;
 
+/**
+ * Maps PDF internal font names (e.g., ArialMT, TimesNewRoman, Calibri) to standard Word font families.
+ */
+export function detectFontFamily(rawFontName: string): string {
+  const name = (rawFontName || '').toLowerCase();
+  if (
+    name.includes('times') ||
+    name.includes('roman') ||
+    name.includes('serif') ||
+    name.includes('garamond') ||
+    name.includes('georgia') ||
+    name.includes('baskerville') ||
+    name.includes('minion')
+  ) {
+    return 'Times New Roman';
+  }
+  if (name.includes('courier') || name.includes('mono') || name.includes('consolas')) {
+    return 'Courier New';
+  }
+  if (name.includes('arial') || name.includes('helvetica')) {
+    return 'Arial';
+  }
+  if (name.includes('calibri')) {
+    return 'Calibri';
+  }
+  if (name.includes('tahoma') || name.includes('verdana')) {
+    return 'Tahoma';
+  }
+  if (name.includes('trebuchet')) {
+    return 'Trebuchet MS';
+  }
+  return 'Calibri';
+}
+
+/**
+ * Regex detecting common bullet markers and numbered list prefixes.
+ */
+const BULLET_REGEX = /^([•\u2022\u25E6\u25AA\u2013\u2014\-*]|\d+[\.\)])\s+/;
+
+/**
+ * Calculates line alignment (LEFT, CENTER, RIGHT) relative to viewport width.
+ */
+function detectLineAlignment(
+  line: LineGroup,
+  pageWidth: number
+): (typeof AlignmentType)[keyof typeof AlignmentType] {
+  if (line.items.length === 0) return AlignmentType.LEFT;
+  const firstItem = line.items[0];
+  const lastItem = line.items[line.items.length - 1];
+  const lineLeft = firstItem.x;
+  const lineRight = lastItem.x + lastItem.width;
+  const lineWidth = lineRight - lineLeft;
+
+  // For lines shorter than 75% of page width, test if centered or right-aligned
+  if (lineWidth < pageWidth * 0.75) {
+    const centerPoint = lineLeft + lineWidth / 2;
+    const pageCenter = pageWidth / 2;
+    if (Math.abs(centerPoint - pageCenter) < 35) {
+      return AlignmentType.CENTER;
+    }
+    if (pageWidth - lineRight < 80 && lineLeft > 180) {
+      return AlignmentType.RIGHT;
+    }
+  }
+
+  return AlignmentType.LEFT;
+}
+
 export interface TextItemWithPos {
   text: string;
   x: number;
@@ -153,6 +221,7 @@ export async function convertPdfToDocx(
     const content = await page.getTextContent();
 
     const items: TextItemWithPos[] = [];
+    let minPageX = viewport.width;
 
     // Extract text items with top-down coordinates
     for (const rawItem of content.items) {
@@ -165,6 +234,10 @@ export async function convertPdfToDocx(
       const scaleY = Math.abs(rawItem.transform[3]) || rawItem.height || 11;
       const width = rawItem.width || 0;
       const top = viewport.height - ty; // convert to top-down coordinates
+
+      if (tx > 5 && tx < minPageX && str.trim()) {
+        minPageX = tx;
+      }
 
       const fontNameLower = (rawItem.fontName || '').toLowerCase();
       const isBold = fontNameLower.includes('bold') ||
@@ -220,8 +293,8 @@ export async function convertPdfToDocx(
         }
       }
 
-      // Regular Paragraph or Heading
-      const paragraph = buildWordParagraph(line, medianFontSize, options);
+      // Regular Paragraph or Heading with precise alignment and formatting
+      const paragraph = buildWordParagraph(line, medianFontSize, options, viewport.width, minPageX);
       docElements.push(paragraph);
       fullTextLines.push(line.text);
       lineIdx++;
@@ -412,6 +485,7 @@ function buildWordTable(tableLines: LineGroup[]): Table | null {
               bold: isHeaderRow || c.isBold,
               italics: c.isItalic,
               size: Math.round(c.fontSize * 2), // Half-points in docx (12pt = 24)
+              font: detectFontFamily(c.fontName),
             })
         );
 
@@ -451,12 +525,14 @@ function buildWordTable(tableLines: LineGroup[]): Table | null {
 }
 
 /**
- * Constructs a Word Paragraph with appropriate heading levels, text runs, and spacing.
+ * Constructs a Word Paragraph with heading levels, text runs, alignment, indentation, and font matching.
  */
 function buildWordParagraph(
   line: LineGroup,
   medianFontSize: number,
-  options: ConversionOptions
+  options: ConversionOptions,
+  pageWidth = 612,
+  minPageX = 72
 ): Paragraph {
   const avgFontSize = line.height;
   const isLineBold = line.items.some((i) => i.isBold);
@@ -472,7 +548,7 @@ function buildWordParagraph(
     }
   }
 
-  // Create text runs preserving bold/italic
+  // Create text runs preserving bold/italic and font matching
   const textRuns: TextRun[] = [];
 
   for (let i = 0; i < line.items.length; i++) {
@@ -493,24 +569,35 @@ function buildWordParagraph(
         italics: item.isItalic,
         // DOCX uses half-points: e.g. 12pt is 24
         size: Math.max(16, Math.min(72, Math.round(item.fontSize * 2))),
-        font: 'Segoe UI',
+        font: detectFontFamily(item.fontName),
       })
     );
   }
 
-  // Check if line is centered
-  let alignment: (typeof AlignmentType)[keyof typeof AlignmentType] = AlignmentType.LEFT;
-  // If line items are shifted significantly from the left edge and width is small
-  if (line.items.length > 0 && line.items[0].x > 200 && line.text.length < 40) {
-    alignment = AlignmentType.CENTER;
+  // Calculate true line alignment relative to page width
+  const alignment = detectLineAlignment(line, pageWidth);
+
+  // Check for indentation or bullet list formatting
+  const isBullet = BULLET_REGEX.test(line.text);
+  let indent: { left?: number; hanging?: number } | undefined = undefined;
+
+  if (isBullet) {
+    indent = { left: 720, hanging: 360 }; // Standard 0.5in indent with hanging bullet
+  } else if (alignment === AlignmentType.LEFT && line.items.length > 0) {
+    const indentDistance = line.items[0].x - minPageX;
+    // If indented significantly from page left margin (> 25pt, e.g. blockquote or sub-paragraph)
+    if (indentDistance > 25 && indentDistance < 300) {
+      indent = { left: Math.round(indentDistance * 20) };
+    }
   }
 
   return new Paragraph({
     heading: headingLevel,
     alignment,
+    indent,
     spacing: {
-      before: headingLevel ? 180 : 60,
-      after: headingLevel ? 120 : 60,
+      before: headingLevel ? 180 : 40,
+      after: headingLevel ? 120 : 40,
       line: 276, // 1.15 line spacing
     },
     children: textRuns,
