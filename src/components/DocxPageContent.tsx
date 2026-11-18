@@ -67,6 +67,53 @@ export const DocxPageContent: React.FC = () => {
               </li>
             </ul>
           </div>
+
+          {/* Internal Cross-Linking Section */}
+          <div className="p-8 rounded-3xl bg-gradient-to-r from-blue-50/70 to-indigo-50/70 dark:from-slate-900 dark:to-slate-800/80 border border-blue-200/60 dark:border-slate-700">
+            <h4 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white mb-3">
+              Looking for Specialized PDF Tools?
+            </h4>
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mb-6 leading-relaxed">
+              Explore our other 100% private in-browser document processing utilities:
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <a
+                href="/pdf-to-word-no-sign-up"
+                className="p-4 rounded-xl bg-white dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800 hover:border-blue-500 hover:shadow-md transition-all group"
+              >
+                <div className="font-semibold text-sm text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400">
+                  PDF to Word (No Sign Up) &rarr;
+                </div>
+                <div className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                  100% free with zero email registration and no account required.
+                </div>
+              </a>
+
+              <a
+                href="/scanned-pdf-to-word"
+                className="p-4 rounded-xl bg-white dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800 hover:border-blue-500 hover:shadow-md transition-all group"
+              >
+                <div className="font-semibold text-sm text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400">
+                  Scanned PDF to Word (OCR) &rarr;
+                </div>
+                <div className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                  Reconstruct selectable text, headings, and tables from scanned image PDFs.
+                </div>
+              </a>
+
+              <a
+                href="/es/convertir-pdf-a-word"
+                className="p-4 rounded-xl bg-white dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800 hover:border-blue-500 hover:shadow-md transition-all group"
+              >
+                <div className="font-semibold text-sm text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400">
+                  Convertir PDF a Word Español &rarr;
+                </div>
+                <div className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                  Herramienta gratuita para convertir documentos PDF a DOCX sin registro.
+                </div>
+              </a>
+            </div>
+          </div>
         </div>
       </div>
     </section>

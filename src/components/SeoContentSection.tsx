@@ -12,10 +12,10 @@ export const SeoContentSection: React.FC = () => {
             <span>Complete Guide</span>
           </div>
           <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-            How to Convert PDF to Word for Free (Without Losing Formatting)
+            How to Convert PDF to Word for Free (Without Changing Format &amp; No Account)
           </h2>
           <p className="mt-4 text-base text-slate-600 dark:text-slate-400">
-            Learn how PDFtoWordFree.org reconstructs complex layouts, font styles, and tables directly inside your browser.
+            Learn how PDFtoWordFree.org reconstructs complex layouts, font styles, and tables directly inside your browser without requiring registration or changing your original document format.
           </p>
         </div>
 

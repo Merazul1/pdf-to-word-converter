@@ -17,19 +17,19 @@ const baseHtml = fs.readFileSync(templatePath, 'utf8');
 const subpages = [
   {
     dir: 'pdf-to-word-no-sign-up',
-    title: 'PDF to Word Converter No Sign Up (100% Free) - PDFtoWordFree',
-    metaTitle: 'PDF to Word Converter No Sign Up (100% Free) - PDFtoWordFree',
-    description: 'Convert PDF to Word online with no sign up, no email, and no credit card required. Free instant in-browser DOCX conversion with 100% privacy.',
+    title: 'PDF to Word Converter No Sign Up & No Account (100% Free) - PDFtoWordFree',
+    metaTitle: 'PDF to Word Converter No Sign Up & No Account (100% Free) - PDFtoWordFree',
+    description: 'Convert PDF to Word online with no sign up, no account, no email, and no credit card required. Free instant in-browser DOCX conversion with 100% privacy.',
     canonical: 'https://www.pdftowordfree.org/pdf-to-word-no-sign-up',
-    h1: 'PDF to Word Converter <span style="color: #059669;">No Sign Up</span> (100% Free)',
-    intro: 'Convert any PDF into editable Microsoft Word (DOCX) format with zero registration, no email address, and no subscription trials.',
-    bodyText: 'Most PDF converters force you into email registration or 7-day trials to sell subscriptions. PDFtoWordFree converts your documents locally in your browser memory — 100% private, sign-up free, and free forever.'
+    h1: 'PDF to Word Converter <span style="color: #059669;">No Sign Up &amp; No Account</span> (100% Free)',
+    intro: 'Convert any PDF into editable Microsoft Word (DOCX) format with zero registration, no account needed, no email address, and no subscription trials.',
+    bodyText: 'Most PDF converters force you into email registration or 7-day trials to sell subscriptions. PDFtoWordFree converts your documents locally in your browser memory — 100% private, sign-up free, no account needed, and free forever.'
   },
   {
     dir: 'pdf-to-docx',
-    title: 'Convert PDF to DOCX Free (100% Private) - PDFtoWordFree',
-    metaTitle: 'Convert PDF to DOCX Free (100% Private) - PDFtoWordFree',
-    description: 'Convert PDF to DOCX free online at pdftowordfree.org. Fast, high accuracy layout preservation, 100% in-browser privacy with zero server uploads.',
+    title: 'Convert PDF to DOCX Free (No Sign Up & 100% Private) - PDFtoWordFree',
+    metaTitle: 'Convert PDF to DOCX Free (No Sign Up & 100% Private) - PDFtoWordFree',
+    description: 'Convert PDF to DOCX free online with no sign up. Fast, high accuracy layout preservation, 100% in-browser privacy with zero server uploads.',
     canonical: 'https://www.pdftowordfree.org/pdf-to-docx',
     h1: 'Convert <span style="color: #ef4444;">PDF</span> to <span style="color: #2563eb;">DOCX Online</span> Free',
     intro: 'Transform any PDF document into standard Microsoft Word Office OpenXML (.docx) format with high accuracy and 100% client-side privacy.',

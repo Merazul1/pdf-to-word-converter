@@ -15,6 +15,14 @@ export const FaqSection: React.FC = () => {
       a: 'No! PDFtoWordFree.org requires absolutely no sign-up, no account registration, and no email address. You never have to worry about marketing spam or forgotten passwords — just open the site, convert your PDF, and download your editable Word document instantly.',
     },
     {
+      q: 'How can I convert PDF to Word online free without changing format?',
+      a: 'PDFtoWordFree uses advanced in-memory layout reconstruction to ensure your document converts without changing format. It detects original font sizes, line heights, margins, bullet points, headers, footers, and multi-column tables, converting them into true native Microsoft Word styles rather than breaking your layout into distorted text boxes.',
+    },
+    {
+      q: 'Can I convert a password-protected or locked PDF to Word?',
+      a: 'Yes! If your PDF has editing or print restrictions enabled, our client-side parser reads the underlying text layer and exports an unrestricted editable Word document. If the document is protected by an open password, you can enter it in your browser for local in-memory decryption — your password and files are never sent to any remote server.',
+    },
+    {
       q: 'Is there a free trial period or payment required later?',
       a: 'There is zero trial period and no subscription. Unlike other converters that give you a 7-day trial and then charge your credit card, PDFtoWordFree.org is genuinely 100% free with no credit card required and no daily file conversion caps.',
     },
