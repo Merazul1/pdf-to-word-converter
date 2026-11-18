@@ -11,7 +11,7 @@ import {
   WidthType,
   BorderStyle,
   Packer,
-  PageBreak
+  PageOrientation,
 } from 'docx';
 import type { ConversionOptions } from '../types';
 
@@ -29,18 +29,19 @@ export function detectFontFamily(rawFontName: string): string {
     name.includes('serif') ||
     name.includes('garamond') ||
     name.includes('georgia') ||
+    name.includes('cambria') ||
     name.includes('baskerville') ||
     name.includes('minion')
   ) {
     return 'Times New Roman';
   }
-  if (name.includes('courier') || name.includes('mono') || name.includes('consolas')) {
+  if (name.includes('courier') || name.includes('mono') || name.includes('consolas') || name.includes('menlo')) {
     return 'Courier New';
   }
   if (name.includes('arial') || name.includes('helvetica')) {
     return 'Arial';
   }
-  if (name.includes('calibri')) {
+  if (name.includes('calibri') || name.includes('aptos')) {
     return 'Calibri';
   }
   if (name.includes('tahoma') || name.includes('verdana')) {
@@ -49,6 +50,9 @@ export function detectFontFamily(rawFontName: string): string {
   if (name.includes('trebuchet')) {
     return 'Trebuchet MS';
   }
+  if (name.includes('segoe') || name.includes('roboto') || name.includes('sans')) {
+    return 'Arial';
+  }
   return 'Calibri';
 }
 
@@ -56,35 +60,6 @@ export function detectFontFamily(rawFontName: string): string {
  * Regex detecting common bullet markers and numbered list prefixes.
  */
 const BULLET_REGEX = /^([•\u2022\u25E6\u25AA\u2013\u2014\-*]|\d+[\.\)])\s+/;
-
-/**
- * Calculates line alignment (LEFT, CENTER, RIGHT) relative to viewport width.
- */
-function detectLineAlignment(
-  line: LineGroup,
-  pageWidth: number
-): (typeof AlignmentType)[keyof typeof AlignmentType] {
-  if (line.items.length === 0) return AlignmentType.LEFT;
-  const firstItem = line.items[0];
-  const lastItem = line.items[line.items.length - 1];
-  const lineLeft = firstItem.x;
-  const lineRight = lastItem.x + lastItem.width;
-  const lineWidth = lineRight - lineLeft;
-
-  // For lines shorter than 75% of page width, test if centered or right-aligned
-  if (lineWidth < pageWidth * 0.75) {
-    const centerPoint = lineLeft + lineWidth / 2;
-    const pageCenter = pageWidth / 2;
-    if (Math.abs(centerPoint - pageCenter) < 35) {
-      return AlignmentType.CENTER;
-    }
-    if (pageWidth - lineRight < 80 && lineLeft > 180) {
-      return AlignmentType.RIGHT;
-    }
-  }
-
-  return AlignmentType.LEFT;
-}
 
 export interface TextItemWithPos {
   text: string;
@@ -103,10 +78,45 @@ export interface LineGroup {
   height: number;
   items: TextItemWithPos[];
   text: string;
+  left: number;
+  right: number;
+  alignment: (typeof AlignmentType)[keyof typeof AlignmentType];
+}
+
+interface SemanticBlock {
+  type: 'heading' | 'paragraph' | 'bullet';
+  lines: LineGroup[];
+  headingLevel?: (typeof HeadingLevel)[keyof typeof HeadingLevel];
+  alignment: (typeof AlignmentType)[keyof typeof AlignmentType];
 }
 
 export interface ConversionProgressCallback {
   (percentage: number, statusMessage: string): void;
+}
+
+/**
+ * Calculates line alignment (LEFT, CENTER, RIGHT) relative to viewport width.
+ */
+function detectLineAlignment(
+  lineLeft: number,
+  lineRight: number,
+  pageWidth: number
+): (typeof AlignmentType)[keyof typeof AlignmentType] {
+  const lineWidth = lineRight - lineLeft;
+
+  // For lines shorter than 75% of page width, test if centered or right-aligned
+  if (lineWidth < pageWidth * 0.75) {
+    const centerPoint = lineLeft + lineWidth / 2;
+    const pageCenter = pageWidth / 2;
+    if (Math.abs(centerPoint - pageCenter) < 32) {
+      return AlignmentType.CENTER;
+    }
+    if (pageWidth - lineRight < 90 && lineLeft > pageWidth * 0.45) {
+      return AlignmentType.RIGHT;
+    }
+  }
+
+  return AlignmentType.LEFT;
 }
 
 /**
@@ -186,7 +196,7 @@ export async function getPdfPageCount(file: File, password?: string): Promise<nu
 }
 
 /**
- * Main PDF to Word (DOCX) conversion function with optional password decryption.
+ * Main PDF to Word (DOCX) conversion function with high-fidelity formatting preservation.
  */
 export async function convertPdfToDocx(
   file: File,
@@ -227,20 +237,17 @@ export async function convertPdfToDocx(
   }
 
   const totalPages = pdfDoc.numPages;
-
   const targetPages = parsePageRange(selectedPagesStr, totalPages);
   const totalTargetPages = targetPages.length;
 
-  onProgress?.(15, `Found ${totalPages} pages. Preparing to process ${totalTargetPages} pages...`);
+  onProgress?.(12, `Found ${totalPages} pages. Preparing to process ${totalTargetPages} pages...`);
 
-  // Document sections to construct
-  const docElements: (Paragraph | Table)[] = [];
+  // Document sections to construct (one per target page to maintain exact geometry)
+  const pageSections: any[] = [];
   const fullTextLines: string[] = [];
 
-  // Track font sizes to find median / regular body font size
-  const collectedFontSizes: number[] = [];
-
   // Pass 1: Sample font sizes from the first few pages to detect headings accurately
+  const collectedFontSizes: number[] = [];
   const sampleLimit = Math.min(3, totalTargetPages);
   for (let s = 0; s < sampleLimit; s++) {
     const pageNum = targetPages[s];
@@ -254,17 +261,17 @@ export async function convertPdfToDocx(
     }
   }
 
-  // Calculate median body font size
   collectedFontSizes.sort((a, b) => a - b);
-  const medianFontSize = collectedFontSizes.length > 0
-    ? collectedFontSizes[Math.floor(collectedFontSizes.length / 2)]
-    : 11;
+  const medianFontSize =
+    collectedFontSizes.length > 0
+      ? collectedFontSizes[Math.floor(collectedFontSizes.length / 2)]
+      : 11;
 
   // Pass 2: Process each target page
   for (let i = 0; i < totalTargetPages; i++) {
     const pageNum = targetPages[i];
-    const baseProgress = 20 + Math.floor((i / totalTargetPages) * 65);
-    onProgress?.(baseProgress, `Processing page ${pageNum} (${i + 1}/${totalTargetPages})...`);
+    const baseProgress = 15 + Math.floor((i / totalTargetPages) * 75);
+    onProgress?.(baseProgress, `Converting page ${pageNum} (${i + 1}/${totalTargetPages})...`);
 
     const page = await pdfDoc.getPage(pageNum);
     const viewport = page.getViewport({ scale: 1.0 });
@@ -272,6 +279,9 @@ export async function convertPdfToDocx(
 
     const items: TextItemWithPos[] = [];
     let minPageX = viewport.width;
+    let maxPageX = 0;
+    let minPageY = viewport.height;
+    let maxPageY = 0;
 
     // Extract text items with top-down coordinates
     for (const rawItem of content.items) {
@@ -285,17 +295,21 @@ export async function convertPdfToDocx(
       const width = rawItem.width || 0;
       const top = viewport.height - ty; // convert to top-down coordinates
 
-      if (tx > 5 && tx < minPageX && str.trim()) {
-        minPageX = tx;
+      if (str.trim()) {
+        if (tx < minPageX) minPageX = tx;
+        if (tx + width > maxPageX) maxPageX = tx + width;
+        if (top < minPageY) minPageY = top;
+        if (top + scaleY > maxPageY) maxPageY = top + scaleY;
       }
 
       const fontNameLower = (rawItem.fontName || '').toLowerCase();
-      const isBold = fontNameLower.includes('bold') ||
-                     fontNameLower.includes('black') ||
-                     fontNameLower.includes('heavy') ||
-                     fontNameLower.includes('bld');
-      const isItalic = fontNameLower.includes('italic') ||
-                       fontNameLower.includes('oblique');
+      const isBold =
+        fontNameLower.includes('bold') ||
+        fontNameLower.includes('black') ||
+        fontNameLower.includes('heavy') ||
+        fontNameLower.includes('bld');
+      const isItalic =
+        fontNameLower.includes('italic') || fontNameLower.includes('oblique');
 
       items.push({
         text: str,
@@ -310,17 +324,18 @@ export async function convertPdfToDocx(
       });
     }
 
-    // Group items into lines based on Y coordinate
-    const lineGroups = groupItemsIntoLines(items);
+    // Group items into horizontal lines
+    const lineGroups = groupItemsIntoLines(items, viewport.width);
 
-    // Detect tables vs regular paragraphs
+    // Section children for this specific page
+    const pageElements: (Paragraph | Table)[] = [];
+
     let lineIdx = 0;
     while (lineIdx < lineGroups.length) {
       const line = lineGroups[lineIdx];
 
-      // Check if current line could be the start of a table
+      // Check if current line could be the start of a multi-column table
       if (options.detectTables && isTableCandidate(line)) {
-        // Collect consecutive table lines
         const tableLines: LineGroup[] = [line];
         let nextIdx = lineIdx + 1;
         while (nextIdx < lineGroups.length && isTableCandidate(lineGroups[nextIdx])) {
@@ -328,12 +343,11 @@ export async function convertPdfToDocx(
           nextIdx++;
         }
 
-        // If at least 2 rows resemble a table, construct a Word Table
+        // If at least 2 rows resemble a table, construct an aligned Word Table
         if (tableLines.length >= 2) {
           const tableElement = buildWordTable(tableLines);
           if (tableElement) {
-            docElements.push(tableElement);
-            // Append line texts to preview
+            pageElements.push(tableElement);
             for (const tl of tableLines) {
               fullTextLines.push(tl.text);
             }
@@ -343,61 +357,86 @@ export async function convertPdfToDocx(
         }
       }
 
-      // Regular Paragraph or Heading with precise alignment and formatting
-      const paragraph = buildWordParagraph(line, medianFontSize, options, viewport.width, minPageX);
-      docElements.push(paragraph);
-      fullTextLines.push(line.text);
-      lineIdx++;
+      // Collect non-table lines into flowing semantic blocks (paragraphs / headings / bullets)
+      const nonTableLines: LineGroup[] = [line];
+      let pNext = lineIdx + 1;
+      while (pNext < lineGroups.length && !(options.detectTables && isTableCandidate(lineGroups[pNext]))) {
+        nonTableLines.push(lineGroups[pNext]);
+        pNext++;
+      }
+
+      // Cluster lines into coherent flowing paragraphs
+      const blocks = clusterLinesIntoBlocks(nonTableLines, medianFontSize, options);
+      for (const block of blocks) {
+        const para = buildWordParagraphFromBlock(block, medianFontSize, viewport.width, minPageX);
+        pageElements.push(para);
+        for (const l of block.lines) {
+          fullTextLines.push(l.text);
+        }
+      }
+
+      lineIdx = pNext;
     }
 
-    // Add page break between pages (except after the last page)
-    if (i < totalTargetPages - 1) {
-      docElements.push(
+    // Calculate margins in dxa matching the page content bounds
+    const isLandscape = viewport.width > viewport.height;
+    const pageLeftMarginDxa = Math.max(540, Math.min(1440, Math.round(minPageX * 20)));
+    const pageRightMarginDxa = Math.max(540, Math.min(1440, Math.round((viewport.width - maxPageX) * 20)));
+    const pageTopMarginDxa = Math.max(540, Math.min(1440, Math.round(minPageY * 20)));
+    const pageBottomMarginDxa = Math.max(540, Math.min(1440, Math.round((viewport.height - maxPageY) * 20)));
+
+    pageSections.push({
+      properties: {
+        page: {
+          size: {
+            width: Math.round(viewport.width * 20),
+            height: Math.round(viewport.height * 20),
+            orientation: isLandscape ? PageOrientation.LANDSCAPE : PageOrientation.PORTRAIT,
+          },
+          margin: {
+            top: pageTopMarginDxa,
+            bottom: pageBottomMarginDxa,
+            left: pageLeftMarginDxa,
+            right: pageRightMarginDxa,
+          },
+        },
+      },
+      children: pageElements.length > 0 ? pageElements : [new Paragraph({ text: '' })],
+    });
+  }
+
+  onProgress?.(92, 'Formatting Word (.docx) styles and document layout...');
+
+  // Fallback: if document has no elements, add placeholder
+  if (pageSections.length === 0) {
+    pageSections.push({
+      properties: {
+        page: {
+          size: { width: 12240, height: 15840, orientation: PageOrientation.PORTRAIT },
+          margin: { top: 1440, right: 1440, bottom: 1440, left: 1440 },
+        },
+      },
+      children: [
         new Paragraph({
-          children: [new PageBreak()],
-        })
-      );
-    }
+          children: [
+            new TextRun({
+              text: 'Converted PDF Document (No extractable text found. Document may be scanned or empty).',
+              italics: true,
+            }),
+          ],
+        }),
+      ],
+    });
   }
 
-  onProgress?.(88, 'Formatting Word (.docx) styles and document structure...');
-
-  // Fallback: if document has no text elements, add placeholder
-  if (docElements.length === 0) {
-    docElements.push(
-      new Paragraph({
-        children: [
-          new TextRun({
-            text: 'Converted PDF Document (No extractable text found. Document may be scanned or empty).',
-            italics: true,
-          }),
-        ],
-      })
-    );
-  }
-
-  // Create DOCX document with standard margins (1 inch / 1440 dxa)
+  // Create DOCX document with per-page sections matching the original PDF layout
   const doc = new Document({
     title: file.name.replace(/\.[^/.]+$/, ''),
     description: 'Converted from PDF by pdftowordfree.org',
-    sections: [
-      {
-        properties: {
-          page: {
-            margin: {
-              top: 1440,
-              right: 1440,
-              bottom: 1440,
-              left: 1440,
-            },
-          },
-        },
-        children: docElements,
-      },
-    ],
+    sections: pageSections,
   });
 
-  onProgress?.(95, 'Packaging Word document...');
+  onProgress?.(96, 'Packaging Word document...');
   const docxBlob = await Packer.toBlob(doc);
 
   onProgress?.(100, 'Conversion complete!');
@@ -411,7 +450,7 @@ export async function convertPdfToDocx(
 /**
  * Group individual text items into coherent horizontal lines.
  */
-function groupItemsIntoLines(items: TextItemWithPos[]): LineGroup[] {
+function groupItemsIntoLines(items: TextItemWithPos[], pageWidth: number): LineGroup[] {
   if (items.length === 0) return [];
 
   // Sort primarily by Y ascending (top to bottom), then by X ascending (left to right)
@@ -429,18 +468,24 @@ function groupItemsIntoLines(items: TextItemWithPos[]): LineGroup[] {
   let currentHeight = sorted[0].height;
 
   for (const item of sorted) {
-    // If the vertical difference is small (within 40% of font height or 4 points), consider on the same line
-    const yTolerance = Math.max(3.5, currentHeight * 0.45);
+    // If the vertical difference is small (within 45% of font height or 4 points), consider on the same line
+    const yTolerance = Math.max(3.2, currentHeight * 0.45);
     if (Math.abs(item.y - currentY) <= yTolerance) {
       currentGroup.push(item);
     } else {
       if (currentGroup.length > 0) {
         currentGroup.sort((a, b) => a.x - b.x);
+        const lineLeft = currentGroup[0].x;
+        const lastItem = currentGroup[currentGroup.length - 1];
+        const lineRight = lastItem.x + lastItem.width;
         lines.push({
           y: currentY,
           height: currentHeight,
           items: currentGroup,
           text: assembleLineText(currentGroup),
+          left: lineLeft,
+          right: lineRight,
+          alignment: detectLineAlignment(lineLeft, lineRight, pageWidth),
         });
       }
       currentGroup = [item];
@@ -451,11 +496,17 @@ function groupItemsIntoLines(items: TextItemWithPos[]): LineGroup[] {
 
   if (currentGroup.length > 0) {
     currentGroup.sort((a, b) => a.x - b.x);
+    const lineLeft = currentGroup[0].x;
+    const lastItem = currentGroup[currentGroup.length - 1];
+    const lineRight = lastItem.x + lastItem.width;
     lines.push({
       y: currentY,
       height: currentHeight,
       items: currentGroup,
       text: assembleLineText(currentGroup),
+      left: lineLeft,
+      right: lineRight,
+      alignment: detectLineAlignment(lineLeft, lineRight, pageWidth),
     });
   }
 
@@ -472,10 +523,11 @@ function assembleLineText(items: TextItemWithPos[]): string {
     if (i > 0) {
       const prev = items[i - 1];
       const gap = item.x - (prev.x + prev.width);
-      // If there is a noticeable gap between items, ensure a space or tab
-      if (gap > 18) {
+      const spaceGap = Math.max(1.8, item.fontSize * 0.16);
+
+      if (gap > 20) {
         result += '   ';
-      } else if (gap > 2 && !result.endsWith(' ') && !item.text.startsWith(' ')) {
+      } else if (gap >= spaceGap && !result.endsWith(' ') && !item.text.startsWith(' ')) {
         result += ' ';
       }
     }
@@ -485,7 +537,7 @@ function assembleLineText(items: TextItemWithPos[]): string {
 }
 
 /**
- * Detects if a line looks like it contains multiple tabular columns (e.g., numbers/columns separated by gaps).
+ * Detects if a line looks like it contains multiple tabular columns.
  */
 function isTableCandidate(line: LineGroup): boolean {
   if (line.items.length < 2) return false;
@@ -500,156 +552,338 @@ function isTableCandidate(line: LineGroup): boolean {
 }
 
 /**
- * Creates a clean native Word Table from clustered multi-column lines.
+ * Clusters consecutive text lines into flowing semantic blocks (paragraphs, headings, bullets).
+ * This eliminates the issue where every line in the PDF becomes an isolated, broken paragraph in Word.
  */
-function buildWordTable(tableLines: LineGroup[]): Table | null {
-  try {
-    const rows = tableLines.map((line, rowIndex) => {
-      // Split items by significant horizontal gaps
-      const cellChunks: TextItemWithPos[][] = [];
-      let currentChunk: TextItemWithPos[] = [];
+function clusterLinesIntoBlocks(
+  lines: LineGroup[],
+  medianFontSize: number,
+  options: ConversionOptions
+): SemanticBlock[] {
+  const blocks: SemanticBlock[] = [];
+  if (lines.length === 0) return blocks;
 
-      for (let i = 0; i < line.items.length; i++) {
-        const item = line.items[i];
-        if (i > 0) {
-          const prev = line.items[i - 1];
-          const gap = item.x - (prev.x + prev.width);
-          if (gap > 20) {
-            cellChunks.push(currentChunk);
-            currentChunk = [];
-          }
-        }
-        currentChunk.push(item);
+  let currentBlock: SemanticBlock | null = null;
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    const isBullet = BULLET_REGEX.test(line.text);
+    const isHeading =
+      options.detectHeadings &&
+      (line.height >= medianFontSize * 1.3 ||
+        (line.height >= medianFontSize * 1.15 && line.items.some((item) => item.isBold)));
+
+    // Case 1: Heading is always its own block
+    if (isHeading) {
+      if (currentBlock) {
+        blocks.push(currentBlock);
+        currentBlock = null;
       }
-      if (currentChunk.length > 0) {
-        cellChunks.push(currentChunk);
+      blocks.push({
+        type: 'heading',
+        lines: [line],
+        alignment: line.alignment,
+      });
+      continue;
+    }
+
+    // Case 2: New bullet list item starts its own block
+    if (isBullet) {
+      if (currentBlock) {
+        blocks.push(currentBlock);
       }
+      currentBlock = {
+        type: 'bullet',
+        lines: [line],
+        alignment: line.alignment,
+      };
+      continue;
+    }
 
-      const isHeaderRow = rowIndex === 0;
+    // Case 3: Check if line can be merged into active paragraph
+    if (currentBlock && currentBlock.type === 'paragraph') {
+      const prevLine = currentBlock.lines[currentBlock.lines.length - 1];
+      const dy = line.y - prevLine.y;
+      const fontDiff = Math.abs(line.height - prevLine.height);
+      const isSameAlignment = line.alignment === prevLine.alignment;
 
-      const cells = cellChunks.map((chunk) => {
-        const textRuns = chunk.map(
-          (c) =>
-            new TextRun({
-              text: c.text + ' ',
-              bold: isHeaderRow || c.isBold,
-              italics: c.isItalic,
-              size: Math.round(c.fontSize * 2), // Half-points in docx (12pt = 24)
-              font: detectFontFamily(c.fontName),
-            })
-        );
+      // Check if vertical distance is within normal line height (not an empty space/paragraph gap)
+      const isNormalLineSpacing = dy <= Math.max(16, prevLine.height * 1.65);
 
-        return new TableCell({
-          children: [
-            new Paragraph({
-              children: textRuns,
-              spacing: { before: 80, after: 80 },
-            }),
-          ],
-          borders: {
-            top: { style: BorderStyle.SINGLE, size: 1, color: 'CCCCCC' },
-            bottom: { style: BorderStyle.SINGLE, size: 1, color: 'CCCCCC' },
-            left: { style: BorderStyle.NONE, size: 0, color: 'auto' },
-            right: { style: BorderStyle.NONE, size: 0, color: 'auto' },
-          },
-        });
-      });
+      // Check if previous line ended the sentence and was significantly short
+      const prevText = prevLine.text.trim();
+      const prevEndsSentence =
+        prevText.endsWith('.') || prevText.endsWith(':') || prevText.endsWith('!') || prevText.endsWith('?');
+      const prevLineIsShort = prevLine.right - prevLine.left < 220;
 
-      return new TableRow({
-        children: cells,
-        tableHeader: isHeaderRow,
-      });
-    });
+      // If lines have similar font, normal spacing, same alignment, and previous wasn't a short paragraph terminator:
+      if (fontDiff <= 2.2 && isNormalLineSpacing && isSameAlignment && !(prevEndsSentence && prevLineIsShort)) {
+        currentBlock.lines.push(line);
+        continue;
+      } else {
+        blocks.push(currentBlock);
+        currentBlock = null;
+      }
+    } else if (currentBlock) {
+      blocks.push(currentBlock);
+      currentBlock = null;
+    }
 
-    return new Table({
-      rows,
-      width: {
-        size: 100,
-        type: WidthType.PERCENTAGE,
-      },
-    });
-  } catch (err) {
-    console.warn('Could not construct table:', err);
-    return null;
+    // Start a new standard paragraph block
+    currentBlock = {
+      type: 'paragraph',
+      lines: [line],
+      alignment: line.alignment,
+    };
   }
+
+  if (currentBlock) {
+    blocks.push(currentBlock);
+  }
+
+  return blocks;
 }
 
 /**
- * Constructs a Word Paragraph with heading levels, text runs, alignment, indentation, and font matching.
+ * Builds a Word Paragraph from a SemanticBlock, creating continuous text flow with preserved styles.
  */
-function buildWordParagraph(
-  line: LineGroup,
+function buildWordParagraphFromBlock(
+  block: SemanticBlock,
   medianFontSize: number,
-  options: ConversionOptions,
-  pageWidth = 612,
-  minPageX = 72
+  pageWidth: number,
+  minPageX: number
 ): Paragraph {
-  const avgFontSize = line.height;
-  const isLineBold = line.items.some((i) => i.isBold);
-  let headingLevel: (typeof HeadingLevel)[keyof typeof HeadingLevel] | undefined = undefined;
-
-  if (options.detectHeadings) {
-    if (avgFontSize >= medianFontSize * 1.55) {
-      headingLevel = HeadingLevel.HEADING_1;
-    } else if (avgFontSize >= medianFontSize * 1.3) {
-      headingLevel = HeadingLevel.HEADING_2;
-    } else if (avgFontSize >= medianFontSize * 1.15 && isLineBold) {
-      headingLevel = HeadingLevel.HEADING_3;
-    }
-  }
-
-  // Create text runs preserving bold/italic and font matching
   const textRuns: TextRun[] = [];
 
-  for (let i = 0; i < line.items.length; i++) {
-    const item = line.items[i];
-    let prefix = '';
-    if (i > 0) {
-      const prev = line.items[i - 1];
-      const gap = item.x - (prev.x + prev.width);
-      if (gap > 4) {
-        prefix = ' ';
+  for (let l = 0; l < block.lines.length; l++) {
+    const line = block.lines[l];
+
+    let linePrefix = '';
+    if (l > 0) {
+      const prevLine = block.lines[l - 1];
+      const prevLastItem = prevLine.items[prevLine.items.length - 1];
+      // Check if previous line ended with a hyphen for line-break hyphenation
+      if (prevLastItem && prevLastItem.text.endsWith('-')) {
+        linePrefix = '';
+      } else {
+        linePrefix = ' ';
       }
     }
 
-    textRuns.push(
-      new TextRun({
-        text: prefix + item.text,
-        bold: item.isBold,
-        italics: item.isItalic,
-        // DOCX uses half-points: e.g. 12pt is 24
-        size: Math.max(16, Math.min(72, Math.round(item.fontSize * 2))),
-        font: detectFontFamily(item.fontName),
-      })
-    );
+    for (let i = 0; i < line.items.length; i++) {
+      const item = line.items[i];
+      let prefix = '';
+
+      if (i === 0) {
+        prefix = linePrefix;
+      } else {
+        const prev = line.items[i - 1];
+        const gap = item.x - (prev.x + prev.width);
+        const spaceGap = Math.max(1.8, item.fontSize * 0.16);
+        if (gap >= spaceGap && !prev.text.endsWith(' ') && !item.text.startsWith(' ')) {
+          prefix = ' ';
+        }
+      }
+
+      textRuns.push(
+        new TextRun({
+          text: prefix + item.text,
+          bold: item.isBold,
+          italics: item.isItalic,
+          size: Math.max(14, Math.min(144, Math.round(item.fontSize * 2))), // half-points
+          font: detectFontFamily(item.fontName),
+        })
+      );
+    }
   }
 
-  // Calculate true line alignment relative to page width
-  const alignment = detectLineAlignment(line, pageWidth);
-
-  // Check for indentation or bullet list formatting
-  const isBullet = BULLET_REGEX.test(line.text);
+  // Calculate indentation
+  const firstLine = block.lines[0];
+  const isBullet = block.type === 'bullet';
   let indent: { left?: number; hanging?: number } | undefined = undefined;
 
   if (isBullet) {
-    indent = { left: 720, hanging: 360 }; // Standard 0.5in indent with hanging bullet
-  } else if (alignment === AlignmentType.LEFT && line.items.length > 0) {
-    const indentDistance = line.items[0].x - minPageX;
-    // If indented significantly from page left margin (> 25pt, e.g. blockquote or sub-paragraph)
-    if (indentDistance > 25 && indentDistance < 300) {
+    indent = { left: 720, hanging: 360 };
+  } else if (block.alignment === AlignmentType.LEFT && firstLine.items.length > 0) {
+    const indentDistance = firstLine.items[0].x - minPageX;
+    if (indentDistance > 24 && indentDistance < 250) {
       indent = { left: Math.round(indentDistance * 20) };
+    }
+  }
+
+  let headingLevel = block.headingLevel;
+  if (!headingLevel && block.type === 'heading') {
+    const maxFontSize = Math.max(...block.lines.map((l) => l.height));
+    if (maxFontSize >= medianFontSize * 1.55) {
+      headingLevel = HeadingLevel.HEADING_1;
+    } else if (maxFontSize >= medianFontSize * 1.3) {
+      headingLevel = HeadingLevel.HEADING_2;
+    } else {
+      headingLevel = HeadingLevel.HEADING_3;
     }
   }
 
   return new Paragraph({
     heading: headingLevel,
-    alignment,
+    alignment: block.alignment,
     indent,
     spacing: {
-      before: headingLevel ? 180 : 40,
-      after: headingLevel ? 120 : 40,
+      before: headingLevel ? 200 : isBullet ? 60 : 70,
+      after: headingLevel ? 120 : isBullet ? 60 : 100,
       line: 276, // 1.15 line spacing
     },
     children: textRuns,
   });
+}
+
+/**
+ * Creates an aligned native Word Table from multi-column lines with uniform column widths.
+ */
+function buildWordTable(tableLines: LineGroup[]): Table | null {
+  if (tableLines.length < 2) return null;
+
+  try {
+    // Step 1: Detect all unique column starts across all rows
+    const rawXCoordinates: number[] = [];
+    for (const line of tableLines) {
+      for (const item of line.items) {
+        if (item.text.trim()) {
+          rawXCoordinates.push(item.x);
+        }
+      }
+    }
+    rawXCoordinates.sort((a, b) => a - b);
+
+    // Cluster X coordinates within tolerance (18 points)
+    const colStarts: number[] = [];
+    for (const x of rawXCoordinates) {
+      const existing = colStarts.find((cs) => Math.abs(cs - x) < 18);
+      if (existing === undefined) {
+        colStarts.push(x);
+      }
+    }
+    colStarts.sort((a, b) => a - b);
+
+    if (colStarts.length < 2) {
+      return null;
+    }
+
+    // Determine right boundary of table
+    let maxTableX = 0;
+    for (const line of tableLines) {
+      for (const item of line.items) {
+        const itemRight = item.x + item.width;
+        if (itemRight > maxTableX) {
+          maxTableX = itemRight;
+        }
+      }
+    }
+
+    // Step 2: Calculate column widths in dxa
+    const colWidthsDxa: number[] = [];
+    for (let c = 0; c < colStarts.length; c++) {
+      const startX = colStarts[c];
+      const nextX = c + 1 < colStarts.length ? colStarts[c + 1] : maxTableX + 15;
+      const widthPt = Math.max(35, nextX - startX);
+      colWidthsDxa.push(Math.round(widthPt * 20));
+    }
+
+    // Step 3: Build Table Rows with consistent cell counts
+    const tableRows: TableRow[] = [];
+
+    for (let r = 0; r < tableLines.length; r++) {
+      const line = tableLines[r];
+      const isHeaderRow = r === 0;
+
+      // Group line items into the closest column slot
+      const columnItems: TextItemWithPos[][] = Array.from(
+        { length: colStarts.length },
+        () => []
+      );
+
+      for (const item of line.items) {
+        if (!item.text.trim()) continue;
+        let closestCol = 0;
+        let minDiff = Infinity;
+        for (let c = 0; c < colStarts.length; c++) {
+          const diff = Math.abs(item.x - colStarts[c]);
+          if (diff < minDiff) {
+            minDiff = diff;
+            closestCol = c;
+          }
+        }
+        columnItems[closestCol].push(item);
+      }
+
+      // Create TableCell for each column
+      const cells: TableCell[] = [];
+      for (let c = 0; c < colStarts.length; c++) {
+        const items = columnItems[c];
+        const cellWidth = colWidthsDxa[c];
+
+        const textRuns: TextRun[] = [];
+        for (let i = 0; i < items.length; i++) {
+          const item = items[i];
+          let prefix = '';
+          if (i > 0) {
+            prefix = ' ';
+          }
+          textRuns.push(
+            new TextRun({
+              text: prefix + item.text,
+              bold: isHeaderRow || item.isBold,
+              italics: item.isItalic,
+              size: Math.max(14, Math.min(32, Math.round(item.fontSize * 2))),
+              font: detectFontFamily(item.fontName),
+            })
+          );
+        }
+
+        const cellParagraph = new Paragraph({
+          children: textRuns.length > 0 ? textRuns : [new TextRun({ text: '' })],
+          spacing: { before: 80, after: 80 },
+        });
+
+        cells.push(
+          new TableCell({
+            width: {
+              size: cellWidth,
+              type: WidthType.DXA,
+            },
+            children: [cellParagraph],
+            shading: isHeaderRow ? { fill: 'F1F5F9' } : undefined,
+            borders: {
+              top: {
+                style: BorderStyle.SINGLE,
+                size: 1,
+                color: isHeaderRow ? '94A3B8' : 'E2E8F0',
+              },
+              bottom: {
+                style: BorderStyle.SINGLE,
+                size: 1,
+                color: isHeaderRow ? '94A3B8' : 'E2E8F0',
+              },
+              left: { style: BorderStyle.NONE, size: 0, color: 'auto' },
+              right: { style: BorderStyle.NONE, size: 0, color: 'auto' },
+            },
+          })
+        );
+      }
+
+      tableRows.push(
+        new TableRow({
+          children: cells,
+          tableHeader: isHeaderRow,
+        })
+      );
+    }
+
+    return new Table({
+      columnWidths: colWidthsDxa,
+      rows: tableRows,
+    });
+  } catch (err) {
+    console.warn('Table construction error:', err);
+    return null;
+  }
 }
