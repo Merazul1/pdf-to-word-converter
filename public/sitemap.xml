@@ -71,7 +71,43 @@
   </url>
   <url>
     <loc>https://www.pdftowordfree.org/guides/scanned-pdf-ocr-conversion-guide</loc>
-    <lastmod>2026-11-18</lastmod>
+    <lastmod>2026-11-19</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://www.pdftowordfree.org/guides/pdf-tables-to-word-table-formatting-guide</loc>
+    <lastmod>2026-11-19</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://www.pdftowordfree.org/guides/pdf-fonts-and-typography-matching-guide</loc>
+    <lastmod>2026-11-19</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://www.pdftowordfree.org/guides/pdf-page-geometry-margins-and-orientation-guide</loc>
+    <lastmod>2026-11-19</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://www.pdftowordfree.org/guides/client-side-wasm-vs-cloud-conversion-benchmark</loc>
+    <lastmod>2026-11-19</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://www.pdftowordfree.org/guides/extracting-images-and-graphics-from-pdf-to-word</loc>
+    <lastmod>2026-11-19</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://www.pdftowordfree.org/guides/recovering-corrupted-or-damaged-pdf-files</loc>
+    <lastmod>2026-11-19</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
   </url>

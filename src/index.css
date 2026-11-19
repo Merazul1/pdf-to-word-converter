@@ -38,3 +38,17 @@
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
+
+/* Google AdSense Policy Compliance: Prevent Auto Ads from injecting inside interactive utilities, header, modals */
+#interactive-converter-tool .google-auto-placed,
+#converter-tool-container .google-auto-placed,
+.dropzone .google-auto-placed,
+[aria-label="Interactive File Conversion Utility"] .google-auto-placed,
+header .google-auto-placed,
+nav .google-auto-placed,
+.modal-container .google-auto-placed {
+  display: none !important;
+  visibility: hidden !important;
+  height: 0 !important;
+  pointer-events: none !important;
+}

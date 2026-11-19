@@ -290,6 +290,22 @@ for (const page of subpages) {
   html = html.replace(/<h1 style="[^"]*">.*?<\/h1>/i, `<h1 style="font-size: 38px; font-weight: 900; color: #0f172a; margin-bottom: 16px; line-height: 1.2;">${page.h1}</h1>`);
   html = html.replace(/<p style="font-size: 18px; color: #475569; max-width: 680px; margin: 0 auto 32px; line-height: 1.6;">.*?<\/p>/i, `<p style="font-size: 18px; color: #475569; max-width: 680px; margin: 0 auto 32px; line-height: 1.6;">${page.intro}</p>`);
 
+  // AdSense Compliance: If page is a Guide or Legal/Policy page, remove the interactive converter box entirely
+  const isToolPage = [
+    '',
+    'pdf-to-word-no-sign-up',
+    'pdf-to-word-without-changing-format',
+    'convert-locked-pdf-to-word',
+    'pdf-to-docx',
+    'scanned-pdf-to-word',
+    'es/convertir-pdf-a-word'
+  ].includes(page.dir);
+
+  if (!isToolPage) {
+    const toolRegex = /<!-- Designated Functional Interactive Area -->\s*<section id="converter-tool-container"[\s\S]*?<\/section>/i;
+    html = html.replace(toolRegex, '');
+  }
+
   // If page has custom article title & HTML, replace the editorial article block
   if (page.articleTitle && page.articleHtml) {
     const articleRegex = /<article style="text-align: left; margin-top: 48px; border-top: 1px solid #e2e8f0; padding-top: 36px; color: #334155; line-height: 1.7; font-size: 15px;">[\s\S]*?<\/article>/i;

@@ -338,9 +338,24 @@ export async function convertPdfToDocx(
       if (options.detectTables && isTableCandidate(line)) {
         const tableLines: LineGroup[] = [line];
         let nextIdx = lineIdx + 1;
-        while (nextIdx < lineGroups.length && isTableCandidate(lineGroups[nextIdx])) {
-          tableLines.push(lineGroups[nextIdx]);
-          nextIdx++;
+        while (nextIdx < lineGroups.length) {
+          const nextLine = lineGroups[nextIdx];
+          const isCand = isTableCandidate(nextLine);
+          if (isCand) {
+            tableLines.push(nextLine);
+            nextIdx++;
+          } else {
+            // Check if this is a single-chunk continuation line belonging to the previous row
+            const chunks = splitLineIntoCellChunks(nextLine, 16);
+            const prevLine = tableLines[tableLines.length - 1];
+            const dy = Math.abs(nextLine.y - prevLine.y);
+            if (chunks.length === 1 && dy <= 22) {
+              tableLines.push(nextLine);
+              nextIdx++;
+            } else {
+              break;
+            }
+          }
         }
 
         // If at least 2 rows resemble a table, construct an aligned Word Table
@@ -537,18 +552,60 @@ function assembleLineText(items: TextItemWithPos[]): string {
 }
 
 /**
- * Detects if a line looks like it contains multiple tabular columns.
+ * Intermediate chunk representing words grouped in a single column cell.
  */
-function isTableCandidate(line: LineGroup): boolean {
-  if (line.items.length < 2) return false;
-  let largeGaps = 0;
-  for (let i = 1; i < line.items.length; i++) {
-    const gap = line.items[i].x - (line.items[i - 1].x + line.items[i - 1].width);
-    if (gap > 22) {
-      largeGaps++;
+interface CellChunk {
+  items: TextItemWithPos[];
+  minX: number;
+  maxX: number;
+  text: string;
+}
+
+/**
+ * Splits a line into distinct column cell chunks by merging words that are separated by normal whitespace (gap <= minGap pt).
+ */
+function splitLineIntoCellChunks(line: LineGroup, minGap = 16): CellChunk[] {
+  if (!line.items || line.items.length === 0) return [];
+  const sorted = [...line.items]
+    .filter((it) => it.text.trim().length > 0)
+    .sort((a, b) => a.x - b.x);
+  if (sorted.length === 0) return [];
+
+  const chunks: CellChunk[] = [];
+  let cur: CellChunk = {
+    items: [sorted[0]],
+    minX: sorted[0].x,
+    maxX: sorted[0].x + sorted[0].width,
+    text: sorted[0].text,
+  };
+
+  for (let i = 1; i < sorted.length; i++) {
+    const item = sorted[i];
+    const gap = item.x - cur.maxX;
+    if (gap > minGap) {
+      chunks.push(cur);
+      cur = {
+        items: [item],
+        minX: item.x,
+        maxX: item.x + item.width,
+        text: item.text,
+      };
+    } else {
+      cur.items.push(item);
+      cur.maxX = Math.max(cur.maxX, item.x + item.width);
+      cur.text += (cur.text.endsWith(' ') || item.text.startsWith(' ') ? '' : ' ') + item.text;
     }
   }
-  return largeGaps >= 1 && line.items.length >= 2;
+  chunks.push(cur);
+  return chunks;
+}
+
+/**
+ * Detects if a line looks like it contains multiple tabular columns based on cell chunks.
+ */
+function isTableCandidate(line: LineGroup): boolean {
+  const chunks = splitLineIntoCellChunks(line, 16);
+  return chunks.length >= 2;
 }
 
 /**
@@ -737,98 +794,148 @@ function buildWordParagraphFromBlock(
 }
 
 /**
- * Creates an aligned native Word Table from multi-column lines with uniform column widths.
+ * Creates an aligned native Word Table from multi-column lines with uniform column widths,
+ * accurate interval merging, multi-line continuation handling, 4-sided borders, and cell padding.
  */
 function buildWordTable(tableLines: LineGroup[]): Table | null {
   if (tableLines.length < 2) return null;
 
   try {
-    // Step 1: Detect all unique column starts across all rows
-    const rawXCoordinates: number[] = [];
-    for (const line of tableLines) {
-      for (const item of line.items) {
-        if (item.text.trim()) {
-          rawXCoordinates.push(item.x);
-        }
+    // Step 1: Split every line into cell chunks
+    const lineChunks = tableLines.map((line) => splitLineIntoCellChunks(line, 16));
+
+    // Step 2: Collect all chunk intervals [minX, maxX] to find column boundaries
+    const rawIntervals: { start: number; end: number }[] = [];
+    for (const chunks of lineChunks) {
+      for (const chunk of chunks) {
+        rawIntervals.push({ start: chunk.minX, end: chunk.maxX });
       }
     }
-    rawXCoordinates.sort((a, b) => a - b);
+    if (rawIntervals.length === 0) return null;
 
-    // Cluster X coordinates within tolerance (18 points)
-    const colStarts: number[] = [];
-    for (const x of rawXCoordinates) {
-      const existing = colStarts.find((cs) => Math.abs(cs - x) < 18);
-      if (existing === undefined) {
-        colStarts.push(x);
-      }
-    }
-    colStarts.sort((a, b) => a - b);
+    rawIntervals.sort((a, b) => a.start - b.start);
 
-    if (colStarts.length < 2) {
-      return null;
-    }
-
-    // Determine right boundary of table
-    let maxTableX = 0;
-    for (const line of tableLines) {
-      for (const item of line.items) {
-        const itemRight = item.x + item.width;
-        if (itemRight > maxTableX) {
-          maxTableX = itemRight;
+    // Merge overlapping / nearby intervals to derive clean column spans
+    const colSpans: { start: number; end: number }[] = [];
+    for (const interval of rawIntervals) {
+      if (colSpans.length === 0) {
+        colSpans.push({ start: interval.start, end: interval.end });
+      } else {
+        const last = colSpans[colSpans.length - 1];
+        // If overlapping or gap is small (< 14 pt), merge
+        if (interval.start <= last.end + 14) {
+          last.end = Math.max(last.end, interval.end);
+        } else {
+          colSpans.push({ start: interval.start, end: interval.end });
         }
       }
     }
 
-    // Step 2: Calculate column widths in dxa
+    if (colSpans.length < 2) return null;
+
+    // Step 3: Determine column widths in DXA
+    const tableRight = colSpans[colSpans.length - 1].end;
     const colWidthsDxa: number[] = [];
-    for (let c = 0; c < colStarts.length; c++) {
-      const startX = colStarts[c];
-      const nextX = c + 1 < colStarts.length ? colStarts[c + 1] : maxTableX + 15;
-      const widthPt = Math.max(35, nextX - startX);
-      colWidthsDxa.push(Math.round(widthPt * 20));
+    for (let c = 0; c < colSpans.length; c++) {
+      const startX = colSpans[c].start;
+      const nextX = c + 1 < colSpans.length ? colSpans[c + 1].start : tableRight + 15;
+      const rawSpanPt = Math.max(35, nextX - startX);
+      colWidthsDxa.push(Math.round(rawSpanPt * 20));
     }
 
-    // Step 3: Build Table Rows with consistent cell counts
-    const tableRows: TableRow[] = [];
+    // Helper to check if text is numeric/currency/percent
+    const isNumeric = (str: string) => {
+      const s = str.trim();
+      return /^[\$€£¥₹]?\s*-?[\d,]+(\.\d+)?%?$/.test(s);
+    };
+
+    // Step 4: Build intermediate rows to handle single-chunk continuation lines cleanly
+    interface RowData {
+      isHeader: boolean;
+      cells: { textRuns: TextRun[]; isRightAligned: boolean }[];
+    }
+    const builtRows: RowData[] = [];
 
     for (let r = 0; r < tableLines.length; r++) {
-      const line = tableLines[r];
-      const isHeaderRow = r === 0;
+      const chunks = lineChunks[r];
+      if (chunks.length === 0) continue;
 
-      // Group line items into the closest column slot
-      const columnItems: TextItemWithPos[][] = Array.from(
-        { length: colStarts.length },
-        () => []
-      );
+      // Check if this line is a single-chunk continuation of the previous row
+      if (chunks.length === 1 && builtRows.length > 0) {
+        const chunk = chunks[0];
+        const prevLine = tableLines[r - 1];
+        const dy = Math.abs(tableLines[r].y - prevLine.y);
 
-      for (const item of line.items) {
-        if (!item.text.trim()) continue;
-        let closestCol = 0;
-        let minDiff = Infinity;
-        for (let c = 0; c < colStarts.length; c++) {
-          const diff = Math.abs(item.x - colStarts[c]);
-          if (diff < minDiff) {
-            minDiff = diff;
-            closestCol = c;
+        if (dy <= 22) {
+          // Find matching column
+          let matchCol = 0;
+          let minDist = Infinity;
+          const chunkCenter = (chunk.minX + chunk.maxX) / 2;
+          for (let c = 0; c < colSpans.length; c++) {
+            const colCenter = (colSpans[c].start + colSpans[c].end) / 2;
+            const dist = Math.abs(colCenter - chunkCenter);
+            if (dist < minDist) {
+              minDist = dist;
+              matchCol = c;
+            }
           }
+
+          const targetRow = builtRows[builtRows.length - 1];
+          targetRow.cells[matchCol].textRuns.push(
+            new TextRun({
+              text: ' ' + chunk.text,
+              size: Math.max(14, Math.min(32, Math.round(chunk.items[0].fontSize * 2))),
+              font: detectFontFamily(chunk.items[0].fontName),
+              bold: chunk.items[0].isBold,
+              italics: chunk.items[0].isItalic,
+            })
+          );
+          continue;
         }
-        columnItems[closestCol].push(item);
       }
 
-      // Create TableCell for each column
-      const cells: TableCell[] = [];
-      for (let c = 0; c < colStarts.length; c++) {
-        const items = columnItems[c];
-        const cellWidth = colWidthsDxa[c];
+      const isHeaderRow = builtRows.length === 0;
+      const rowCells: { textRuns: TextRun[]; isRightAligned: boolean }[] = Array.from(
+        { length: colSpans.length },
+        () => ({ textRuns: [], isRightAligned: false })
+      );
 
-        const textRuns: TextRun[] = [];
-        for (let i = 0; i < items.length; i++) {
-          const item = items[i];
-          let prefix = '';
-          if (i > 0) {
-            prefix = ' ';
+      // Map each chunk to the best column
+      for (const chunk of chunks) {
+        let bestCol = 0;
+        let bestScore = -Infinity;
+
+        for (let c = 0; c < colSpans.length; c++) {
+          const overlap = Math.min(chunk.maxX, colSpans[c].end) - Math.max(chunk.minX, colSpans[c].start);
+          if (overlap > bestScore) {
+            bestScore = overlap;
+            bestCol = c;
           }
-          textRuns.push(
+        }
+
+        // If no overlap, use distance between centers
+        if (bestScore <= 0) {
+          let minDist = Infinity;
+          const chunkCenter = (chunk.minX + chunk.maxX) / 2;
+          for (let c = 0; c < colSpans.length; c++) {
+            const colCenter = (colSpans[c].start + colSpans[c].end) / 2;
+            const dist = Math.abs(colCenter - chunkCenter);
+            if (dist < minDist) {
+              minDist = dist;
+              bestCol = c;
+            }
+          }
+        }
+
+        const cellData = rowCells[bestCol];
+        if (isNumeric(chunk.text)) {
+          cellData.isRightAligned = true;
+        }
+
+        for (let i = 0; i < chunk.items.length; i++) {
+          const item = chunk.items[i];
+          const prefix = i > 0 || cellData.textRuns.length > 0 ? ' ' : '';
+          cellData.textRuns.push(
             new TextRun({
               text: prefix + item.text,
               bold: isHeaderRow || item.isBold,
@@ -838,10 +945,30 @@ function buildWordTable(tableLines: LineGroup[]): Table | null {
             })
           );
         }
+      }
+
+      builtRows.push({
+        isHeader: isHeaderRow,
+        cells: rowCells,
+      });
+    }
+
+    if (builtRows.length === 0) return null;
+
+    // Step 5: Convert builtRows into docx TableRow objects with 4-sided borders and cell padding
+    const tableRows: TableRow[] = [];
+
+    for (const rowData of builtRows) {
+      const cells: TableCell[] = [];
+
+      for (let c = 0; c < colSpans.length; c++) {
+        const cellData = rowData.cells[c];
+        const cellWidth = colWidthsDxa[c];
 
         const cellParagraph = new Paragraph({
-          children: textRuns.length > 0 ? textRuns : [new TextRun({ text: '' })],
-          spacing: { before: 80, after: 80 },
+          children: cellData.textRuns.length > 0 ? cellData.textRuns : [new TextRun({ text: '' })],
+          alignment: cellData.isRightAligned && !rowData.isHeader ? AlignmentType.RIGHT : AlignmentType.LEFT,
+          spacing: { before: 60, after: 60 },
         });
 
         cells.push(
@@ -851,20 +978,34 @@ function buildWordTable(tableLines: LineGroup[]): Table | null {
               type: WidthType.DXA,
             },
             children: [cellParagraph],
-            shading: isHeaderRow ? { fill: 'F1F5F9' } : undefined,
+            shading: rowData.isHeader ? { fill: 'F1F5F9' } : undefined,
+            margins: {
+              top: 100, // 5 pt vertical padding
+              bottom: 100,
+              left: 140, // 7 pt horizontal padding
+              right: 140,
+            },
             borders: {
               top: {
                 style: BorderStyle.SINGLE,
-                size: 1,
-                color: isHeaderRow ? '94A3B8' : 'E2E8F0',
+                size: 4,
+                color: rowData.isHeader ? '64748B' : 'CBD5E1',
               },
               bottom: {
                 style: BorderStyle.SINGLE,
-                size: 1,
-                color: isHeaderRow ? '94A3B8' : 'E2E8F0',
+                size: rowData.isHeader ? 8 : 4,
+                color: rowData.isHeader ? '475569' : 'CBD5E1',
               },
-              left: { style: BorderStyle.NONE, size: 0, color: 'auto' },
-              right: { style: BorderStyle.NONE, size: 0, color: 'auto' },
+              left: {
+                style: BorderStyle.SINGLE,
+                size: 4,
+                color: 'E2E8F0',
+              },
+              right: {
+                style: BorderStyle.SINGLE,
+                size: 4,
+                color: 'E2E8F0',
+              },
             },
           })
         );
@@ -873,7 +1014,7 @@ function buildWordTable(tableLines: LineGroup[]): Table | null {
       tableRows.push(
         new TableRow({
           children: cells,
-          tableHeader: isHeaderRow,
+          tableHeader: rowData.isHeader,
         })
       );
     }
