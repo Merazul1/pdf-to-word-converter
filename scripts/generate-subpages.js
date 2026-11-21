@@ -116,6 +116,31 @@ const subpages = [
         <p style="margin-bottom: 12px;">When a scanner creates a PDF, it produces a photograph of paper without real font characters. Trying to highlight text results in selecting the entire page image. Optical Character Recognition (OCR) translates visual pixel patterns into true Unicode characters.</p>
         <p>For best results, scan documents at 300 DPI in grayscale or true color. Ensure high contrast between text and background paper to prevent character misrecognition.</p>
       </section>
+      <section style="margin-bottom: 24px;">
+        <h3 style="font-size: 20px; font-weight: 700; color: #0f172a; margin-bottom: 12px;">Key Benefits: No Email, No Sign Up, No Free Trial Traps</h3>
+        <ul style="margin-left: 20px; line-height: 1.8;">
+          <li><strong>No Email Required:</strong> Extract text from scanned PDFs without entering email addresses or receiving marketing newsletters.</li>
+          <li><strong>100% Free Forever:</strong> No 7-day trial limits, no credit card requests, and no subscription paywalls.</li>
+          <li><strong>Zero-Server Confidentiality:</strong> Your scanned contracts, bank statements, and IDs are decrypted and processed in client-side memory without cloud uploads.</li>
+        </ul>
+      </section>
+      <section style="margin-bottom: 24px;">
+        <h3 style="font-size: 20px; font-weight: 700; color: #0f172a; margin-bottom: 12px;">Frequently Asked Questions (OCR PDF to Word)</h3>
+        <div style="space-y: 12px;">
+          <div style="margin-bottom: 12px;">
+            <strong>How do I convert a scanned PDF to Word for free?</strong>
+            <p style="margin-top: 4px;">Drag and drop your scanned PDF into the upload area above. Our in-browser parser identifies character glyphs and generates a clean, editable Microsoft Word (.docx) document instantly.</p>
+          </div>
+          <div style="margin-bottom: 12px;">
+            <strong>Can I convert paper documents, receipts, and photos?</strong>
+            <p style="margin-top: 4px;">Yes. Our OCR extraction engine recognizes scanned paper documents, smartphone photos of invoices, receipts, and multi-column tables.</p>
+          </div>
+          <div>
+            <strong>Is there a limit on conversions or pages?</strong>
+            <p style="margin-top: 4px;">No. You can convert unlimited scanned documents and pages with 100% privacy and zero cost.</p>
+          </div>
+        </div>
+      </section>
     `
   },
   {
