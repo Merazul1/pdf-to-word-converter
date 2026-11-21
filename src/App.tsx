@@ -493,6 +493,41 @@ export const App: React.FC = () => {
                       <p className="mt-5 text-base sm:text-xl text-slate-600 dark:text-slate-400 max-w-2xl mx-auto leading-relaxed">
                         Transform any PDF document into an editable Microsoft Word (DOCX) file with high accuracy. Protected by 100% client-side privacy.
                       </p>
+
+                      {/* Quick Trending Tools Badges (Passes PageRank to Scanned OCR and No Sign Up) */}
+                      <div className="pt-2 flex flex-wrap items-center justify-center gap-2 text-xs">
+                        <span className="text-slate-400 font-semibold mr-1 flex items-center gap-1">
+                          <span>⚡</span> <span className="text-slate-500 dark:text-slate-400">Popular:</span>
+                        </span>
+                        <a
+                          href="/pdf-to-word-no-sign-up"
+                          onClick={(e) => { e.preventDefault(); handleNavigate('/pdf-to-word-no-sign-up'); }}
+                          className="px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 hover:border-emerald-500 font-semibold transition shadow-sm"
+                        >
+                          No Sign Up
+                        </a>
+                        <a
+                          href="/scanned-pdf-to-word"
+                          onClick={(e) => { e.preventDefault(); handleNavigate('/scanned-pdf-to-word'); }}
+                          className="px-3 py-1 rounded-full bg-purple-500/10 border border-purple-500/30 text-purple-600 dark:text-purple-400 hover:border-purple-500 font-semibold transition shadow-sm"
+                        >
+                          Scanned PDF (OCR)
+                        </a>
+                        <a
+                          href="/pdf-to-word-without-changing-format"
+                          onClick={(e) => { e.preventDefault(); handleNavigate('/pdf-to-word-without-changing-format'); }}
+                          className="px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/30 text-blue-600 dark:text-blue-400 hover:border-blue-500 font-semibold transition shadow-sm"
+                        >
+                          Keep Formatting
+                        </a>
+                        <a
+                          href="/convert-locked-pdf-to-word"
+                          onClick={(e) => { e.preventDefault(); handleNavigate('/convert-locked-pdf-to-word'); }}
+                          className="px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-600 dark:text-amber-400 hover:border-amber-500 font-semibold transition shadow-sm"
+                        >
+                          Locked PDF
+                        </a>
+                      </div>
                     </>
                   )}
                 </div>

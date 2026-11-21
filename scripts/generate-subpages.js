@@ -18,6 +18,20 @@ const baseHtml = fs.readFileSync(templatePath, 'utf8');
 const subpages = [
   {
     dir: 'pdf-to-word-no-sign-up',
+    faqs: [
+      {
+        q: 'How do I convert PDF to Word without signing up or creating an account?',
+        a: 'Simply select or drag your PDF file into the converter box on PDFtoWordFree.org. Your file is converted instantly to DOCX in your browser with zero registration, no email address, and no password.'
+      },
+      {
+        q: 'Is the conversion really 100% free without a trial period?',
+        a: 'Yes. PDFtoWordFree.org has no hidden subscription fees, no credit card requirements, and no 7-day free trial traps.'
+      },
+      {
+        q: 'Are my confidential documents safe when converting without an account?',
+        a: 'Yes, your files never leave your device. All PDF parsing and Word generation happen client-side in your local browser memory, ensuring complete privacy.'
+      }
+    ],
     title: 'PDF to Word Converter No Sign Up & No Account (100% Free) - PDFtoWordFree',
     metaTitle: 'PDF to Word Converter No Sign Up & No Account (100% Free) - PDFtoWordFree',
     description: 'Convert PDF to Word online with no sign up, no account, no email, and no credit card required. Free instant in-browser DOCX conversion with 100% privacy.',
@@ -103,6 +117,20 @@ const subpages = [
   },
   {
     dir: 'scanned-pdf-to-word',
+    faqs: [
+      {
+        q: 'How do I convert a scanned PDF to Word for free with OCR?',
+        a: 'Upload or drag your scanned PDF into the free converter on PDFtoWordFree.org. The client-side OCR engine recognizes text and generates an editable Word (DOCX) file without signing up.'
+      },
+      {
+        q: 'Can I convert scanned paper documents and photos without signing up or email?',
+        a: 'Yes. PDFtoWordFree requires zero registration, no email address, and no account. All conversions run directly in your web browser with 100% privacy.'
+      },
+      {
+        q: 'Is there a trial limit or paywall for OCR conversions?',
+        a: 'No. The OCR tool is 100% free forever with no 7-day trial limits, no credit card requirements, and no file quantity caps.'
+      }
+    ],
     title: 'Convert Scanned PDF to Word (OCR Free) - PDFtoWordFree',
     metaTitle: 'Convert Scanned PDF to Word (OCR Free) - PDFtoWordFree',
     description: 'Convert scanned PDF to Word DOCX free online. Extract selectable and editable text, tables, and headings from scanned documents and images with zero uploads.',
@@ -314,6 +342,23 @@ for (const page of subpages) {
   // Replace H1 and Pre-rendered intro for Search Spiders
   html = html.replace(/<h1 style="[^"]*">.*?<\/h1>/i, `<h1 style="font-size: 38px; font-weight: 900; color: #0f172a; margin-bottom: 16px; line-height: 1.2;">${page.h1}</h1>`);
   html = html.replace(/<p style="font-size: 18px; color: #475569; max-width: 680px; margin: 0 auto 32px; line-height: 1.6;">.*?<\/p>/i, `<p style="font-size: 18px; color: #475569; max-width: 680px; margin: 0 auto 32px; line-height: 1.6;">${page.intro}</p>`);
+
+  // Inject Schema.org FAQPage JSON-LD if FAQs exist
+  if (page.faqs && page.faqs.length > 0) {
+    const faqSchema = {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": page.faqs.map(f => ({
+        "@type": "Question",
+        "name": f.q,
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": f.a
+        }
+      }))
+    };
+    html = html.replace('</head>', `  <script type="application/ld+json">\n${JSON.stringify(faqSchema, null, 2)}\n  </script>\n</head>`);
+  }
 
   // AdSense Compliance: If page is a Guide or Legal/Policy page, remove the interactive converter box entirely
   const isToolPage = [
