@@ -32,12 +32,12 @@ const subpages = [
         a: 'Yes, your files never leave your device. All PDF parsing and Word generation happen client-side in your local browser memory, ensuring complete privacy.'
       }
     ],
-    title: 'PDF to Word Converter No Sign Up & No Account (100% Free) - PDFtoWordFree',
-    metaTitle: 'PDF to Word Converter No Sign Up & No Account (100% Free) - PDFtoWordFree',
-    description: 'Convert PDF to Word online with no sign up, no account, no email, and no credit card required. Free instant in-browser DOCX conversion with 100% privacy.',
+    title: 'PDF to Word No Sign Up - No Email Free | PDFtoWordFree',
+    metaTitle: 'PDF to Word No Sign Up - No Email Free | PDFtoWordFree',
+    description: 'Convert PDF to Word online with no sign up, no email, and no account required. Free instant in-browser DOCX conversion with 100% privacy.',
     canonical: 'https://www.pdftowordfree.org/pdf-to-word-no-sign-up',
-    h1: 'PDF to Word Converter <span style="color: #059669;">No Sign Up &amp; No Account</span> (100% Free)',
-    intro: 'Convert any PDF into editable Microsoft Word (DOCX) format with zero registration, no account needed, no email address, and no subscription trials.',
+    h1: 'PDF to Word converter free, <span style="color: #059669;">no sign up</span>',
+    intro: 'Convert any PDF into editable Microsoft Word (DOCX) format with no sign up, no email address, and no account required. 100% free and private in-browser conversion.',
     articleTitle: 'Why We Offer 100% Free PDF to Word Conversion Without Sign Up or Accounts',
     articleHtml: `
       <section style="margin-bottom: 24px;">
@@ -135,8 +135,8 @@ const subpages = [
     metaTitle: 'Convert Scanned PDF to Word (OCR Free) - PDFtoWordFree',
     description: 'Convert scanned PDF to Word DOCX free online. Extract selectable and editable text, tables, and headings from scanned documents and images with zero uploads.',
     canonical: 'https://www.pdftowordfree.org/scanned-pdf-to-word',
-    h1: 'Convert <span style="color: #9333ea;">Scanned PDF</span> to <span style="color: #2563eb;">Word (DOCX)</span> Free',
-    intro: 'Extract selectable, editable text, headings, and tabular data from scanned paper documents, receipts, contracts, and image-based PDFs.',
+    h1: 'Scanned PDF to Word <span style="color: #9333ea;">with OCR</span>',
+    intro: 'Extract selectable, editable text, headings, and tabular data from scanned paper documents, receipts, contracts, and image-based PDFs with in-browser OCR.',
     articleTitle: 'How to Extract Text from Scanned PDFs and Photos with OCR',
     articleHtml: `
       <section style="margin-bottom: 24px;">
@@ -178,7 +178,7 @@ const subpages = [
     metaTitle: 'Convertir PDF a Word Gratis (Sin Registro) - PDFtoWordFree',
     description: 'Convierte PDF a Word (DOCX) gratis online en pdftowordfree.org. Sin registro, sin email y 100% privado en tu navegador con descarga inmediata.',
     canonical: 'https://www.pdftowordfree.org/es/convertir-pdf-a-word',
-    h1: 'Convertir <span style="color: #ef4444;">PDF</span> a <span style="color: #2563eb;">Word Online Gratis</span>',
+    h1: 'Convertir <span style="color: #ef4444;">PDF</span> a <span style="color: #2563eb;">Word Gratis (Sin Registro)</span>',
     intro: 'Convierte tus documentos PDF a archivos Word editables (DOCX) en segundos con total privacidad en el navegador. Sin registro ni límites.',
     articleTitle: 'Conversor de PDF a Word 100% Gratuito y Privado en tu Navegador',
     articleHtml: `
@@ -339,9 +339,9 @@ for (const page of subpages) {
   html = html.replace(/<meta property="og:url" content=".*?" \/>/i, `<meta property="og:url" content="${page.canonical}" />`);
   html = html.replace(/<meta property="twitter:url" content=".*?" \/>/i, `<meta property="twitter:url" content="${page.canonical}" />`);
 
-  // Replace H1 and Pre-rendered intro for Search Spiders
-  html = html.replace(/<h1 style="[^"]*">.*?<\/h1>/i, `<h1 style="font-size: 38px; font-weight: 900; color: #0f172a; margin-bottom: 16px; line-height: 1.2;">${page.h1}</h1>`);
-  html = html.replace(/<p style="font-size: 18px; color: #475569; max-width: 680px; margin: 0 auto 32px; line-height: 1.6;">.*?<\/p>/i, `<p style="font-size: 18px; color: #475569; max-width: 680px; margin: 0 auto 32px; line-height: 1.6;">${page.intro}</p>`);
+  // Replace H1 and Pre-rendered intro for Search Spiders (using [\s\S]*? to match multiline template tags)
+  html = html.replace(/<h1 style="[^"]*">[\s\S]*?<\/h1>/i, `<h1 style="font-size: 38px; font-weight: 900; color: #0f172a; margin-bottom: 16px; line-height: 1.2;">${page.h1}</h1>`);
+  html = html.replace(/<p style="font-size: 18px; color: #475569; max-width: 680px; margin: 0 auto 32px; line-height: 1.6;">[\s\S]*?<\/p>/i, `<p style="font-size: 18px; color: #475569; max-width: 680px; margin: 0 auto 32px; line-height: 1.6;">${page.intro}</p>`);
 
   // Inject Schema.org FAQPage JSON-LD if FAQs exist
   if (page.faqs && page.faqs.length > 0) {

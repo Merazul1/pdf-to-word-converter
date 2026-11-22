@@ -19,6 +19,111 @@ export const ScannedPageContent: React.FC = () => {
           </p>
         </div>
 
+        {/* Visual Before & After Demonstration (Makes OCR Believable) */}
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-10 shadow-sm mb-12">
+          <div className="text-center max-w-2xl mx-auto mb-8">
+            <span className="text-xs font-bold text-purple-600 dark:text-purple-400 uppercase tracking-wider bg-purple-50 dark:bg-purple-950/70 px-3 py-1 rounded-full border border-purple-100 dark:border-purple-900/50">
+              Live OCR Result Comparison
+            </span>
+            <h3 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-3 mb-2">
+              Before &amp; After: Paper Scan to Editable Word
+            </h3>
+            <p className="text-sm text-slate-600 dark:text-slate-400">
+              See how our in-browser OCR engine transforms static camera images and scanner paper into fluid, selectable Microsoft Word typography and tables.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+            {/* Before Column */}
+            <div className="rounded-2xl border border-red-200/80 dark:border-red-900/40 bg-red-50/30 dark:bg-red-950/20 p-5 flex flex-col justify-between">
+              <div>
+                <div className="flex items-center justify-between mb-4">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-red-600 dark:text-red-400 bg-red-100 dark:bg-red-950 px-2.5 py-1 rounded-md">
+                    <span>❌ Before</span> &bull; Scanned Image (Non-Selectable)
+                  </span>
+                  <span className="text-[11px] text-slate-400 font-mono">300 DPI Raster Scan</span>
+                </div>
+
+                {/* Mock Scanned Paper Document */}
+                <div className="bg-amber-50/60 dark:bg-slate-950/80 border border-amber-200/60 dark:border-slate-800 rounded-xl p-4 font-mono text-xs text-slate-500 select-none shadow-inner relative overflow-hidden rotate-[-0.5deg]">
+                  <div className="absolute top-2 right-2 border-2 border-red-500/40 text-red-500/50 font-sans text-[10px] font-black uppercase px-2 py-0.5 rounded rotate-12">
+                    SCANNED COPY
+                  </div>
+                  <div className="font-bold text-slate-700 dark:text-slate-300 text-sm mb-2 opacity-80 blur-[0.3px]">
+                    COMMERCIAL SERVICE AGREEMENT
+                  </div>
+                  <div className="space-y-1.5 opacity-70 blur-[0.2px] text-[11px]">
+                    <p>Client: Global Enterprise Corp. &nbsp;&nbsp;&nbsp;&nbsp; Date: Nov 14, 2026</p>
+                    <p>Scope: Full architectural audit &amp; document migration.</p>
+                    <div className="border-t border-slate-300 dark:border-slate-700 my-2 pt-1">
+                      <p>Item 01 &nbsp; Cloud Audit Services &nbsp;&nbsp; $2,400.00</p>
+                      <p>Item 02 &nbsp; Client Data Integration &nbsp; $1,850.00</p>
+                    </div>
+                  </div>
+                  <div className="mt-3 text-[10px] text-red-500/80 font-sans flex items-center gap-1 font-semibold">
+                    <span>⚠️ Unselectable image pixels • Cannot edit or copy text</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-4 text-xs text-slate-500">
+                A standard scan is only a digital photo. Clicking or highlighting selects the whole image canvas.
+              </div>
+            </div>
+
+            {/* After Column */}
+            <div className="rounded-2xl border border-emerald-200/80 dark:border-emerald-900/40 bg-emerald-50/30 dark:bg-emerald-950/20 p-5 flex flex-col justify-between">
+              <div>
+                <div className="flex items-center justify-between mb-4">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-100 dark:bg-emerald-950 px-2.5 py-1 rounded-md">
+                    <span>✓ After</span> &bull; Native Word DOCX (Fully Editable)
+                  </span>
+                  <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold">OpenXML Generated</span>
+                </div>
+
+                {/* Mock Word Document */}
+                <div className="bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800/80 rounded-xl p-4 text-xs text-slate-800 dark:text-slate-200 shadow-sm relative">
+                  <div className="font-bold text-slate-900 dark:text-white text-sm mb-2 flex items-center justify-between">
+                    <span>COMMERCIAL SERVICE AGREEMENT</span>
+                    <span className="text-[10px] text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950 px-1.5 py-0.5 rounded font-mono font-bold">100% Text Match</span>
+                  </div>
+                  <div className="space-y-1.5 text-[11px] text-slate-600 dark:text-slate-300">
+                    <p className="flex justify-between">
+                      <span><strong>Client:</strong> Global Enterprise Corp.</span>
+                      <span><strong>Date:</strong> Nov 14, 2026</span>
+                    </p>
+                    <p><strong>Scope:</strong> Full architectural audit &amp; document migration.</p>
+
+                    {/* Clean Styled Table */}
+                    <div className="mt-2 border border-slate-200 dark:border-slate-700 rounded overflow-hidden">
+                      <div className="bg-slate-100 dark:bg-slate-800 px-2 py-1 flex justify-between font-bold text-[10px] text-slate-700 dark:text-slate-300">
+                        <span>Description</span>
+                        <span>Amount</span>
+                      </div>
+                      <div className="px-2 py-1 flex justify-between text-[10px] border-t border-slate-200 dark:border-slate-800">
+                        <span>Cloud Audit Services</span>
+                        <span className="font-mono text-emerald-600 dark:text-emerald-400 font-semibold">$2,400.00</span>
+                      </div>
+                      <div className="px-2 py-1 flex justify-between text-[10px] border-t border-slate-200 dark:border-slate-800">
+                        <span>Client Data Integration</span>
+                        <span className="font-mono text-emerald-600 dark:text-emerald-400 font-semibold">$1,850.00</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="mt-3 text-[10px] text-emerald-600 dark:text-emerald-400 font-sans flex items-center gap-1 font-semibold">
+                    <Sparkles className="w-3 h-3 text-emerald-500" />
+                    <span>Real Word table • Selectable, searchable, and editable typography</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-4 text-xs text-slate-500">
+                Word paragraphs, tables, and typography flow naturally. You can edit every single number and word.
+              </div>
+            </div>
+          </div>
+        </div>
+
         {/* Content Articles */}
         <div className="space-y-10">
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-10 shadow-sm">

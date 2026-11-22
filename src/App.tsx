@@ -135,8 +135,8 @@ export const App: React.FC = () => {
       description = 'Convierte PDF a Word (DOCX) gratis online en pdftowordfree.org. Sin registro, sin email y 100% privado en tu navegador con descarga inmediata.';
       canonical = 'https://www.pdftowordfree.org/es/convertir-pdf-a-word';
     } else if (currentPath === '/pdf-to-word-no-sign-up') {
-      title = 'PDF to Word Converter No Sign Up & No Account (100% Free) - PDFtoWordFree';
-      description = 'Convert PDF to Word online with no sign up, no account, no email, and no credit card required. Free instant in-browser DOCX conversion with 100% privacy.';
+      title = 'PDF to Word No Sign Up - No Email Free | PDFtoWordFree';
+      description = 'Convert PDF to Word online with no sign up, no email, and no account required. Free instant in-browser DOCX conversion with 100% privacy.';
       canonical = 'https://www.pdftowordfree.org/pdf-to-word-no-sign-up';
     } else if (currentPath === '/pdf-to-word-without-changing-format') {
       title = 'Convert PDF to Word Free (Without Changing Format) - PDFtoWordFree';
@@ -421,7 +421,7 @@ export const App: React.FC = () => {
                       <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-slate-900 dark:text-white tracking-tight leading-[1.15]">
                         Convertir <span className="text-red-500">PDF</span> a{' '}
                         <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-500">
-                          Word Online Gratis
+                          Word Gratis (Sin Registro)
                         </span>
                       </h1>
                       <p className="mt-5 text-base sm:text-xl text-slate-600 dark:text-slate-400 max-w-2xl mx-auto leading-relaxed">
@@ -431,10 +431,10 @@ export const App: React.FC = () => {
                   ) : currentPath === '/pdf-to-word-no-sign-up' ? (
                     <>
                       <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-slate-900 dark:text-white tracking-tight leading-[1.15]">
-                        PDF to Word Converter <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 via-teal-600 to-blue-600">No Sign Up</span>
+                        PDF to Word converter free, <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 via-teal-600 to-blue-600">no sign up</span>
                       </h1>
                       <p className="mt-5 text-base sm:text-xl text-slate-600 dark:text-slate-400 max-w-2xl mx-auto leading-relaxed">
-                        Convert any PDF into editable Word (DOCX) format with zero registration, no email address, and no subscription trials.
+                        Convert any PDF into editable Word (DOCX) format with no sign up, no email address, and no account required. 100% free and private in-browser conversion.
                       </p>
                     </>
                   ) : currentPath === '/pdf-to-word-without-changing-format' ? (
@@ -473,10 +473,7 @@ export const App: React.FC = () => {
                   ) : currentPath === '/scanned-pdf-to-word' ? (
                     <>
                       <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-slate-900 dark:text-white tracking-tight leading-[1.15]">
-                        Convert <span className="text-purple-600 dark:text-purple-400">Scanned PDF</span> to{' '}
-                        <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-500">
-                          Word (DOCX)
-                        </span>
+                        Scanned PDF to Word <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-600 via-indigo-600 to-blue-600">with OCR</span>
                       </h1>
                       <p className="mt-5 text-base sm:text-xl text-slate-600 dark:text-slate-400 max-w-2xl mx-auto leading-relaxed">
                         Extract selectable text, headings, and tables from scanned documents and images into editable Word files.
@@ -504,14 +501,14 @@ export const App: React.FC = () => {
                           onClick={(e) => { e.preventDefault(); handleNavigate('/pdf-to-word-no-sign-up'); }}
                           className="px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 hover:border-emerald-500 font-semibold transition shadow-sm"
                         >
-                          No Sign Up
+                          PDF to Word converter free, no sign up
                         </a>
                         <a
                           href="/scanned-pdf-to-word"
                           onClick={(e) => { e.preventDefault(); handleNavigate('/scanned-pdf-to-word'); }}
                           className="px-3 py-1 rounded-full bg-purple-500/10 border border-purple-500/30 text-purple-600 dark:text-purple-400 hover:border-purple-500 font-semibold transition shadow-sm"
                         >
-                          Scanned PDF (OCR)
+                          Scanned PDF to Word with OCR
                         </a>
                         <a
                           href="/pdf-to-word-without-changing-format"
