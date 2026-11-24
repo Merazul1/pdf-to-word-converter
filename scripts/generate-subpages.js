@@ -36,6 +36,7 @@ const subpages = [
     metaTitle: 'PDF to Word No Sign Up - No Email Free | PDFtoWordFree',
     description: 'Convert PDF to Word online with no sign up, no email, and no account required. Free instant in-browser DOCX conversion with 100% privacy.',
     canonical: 'https://www.pdftowordfree.org/pdf-to-word-no-sign-up',
+    badge: '<div id="hero-badge" style="display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 9999px; background: #ecfdf5; border: 1px solid #a7f3d0; color: #047857; font-size: 13px; font-weight: 600; margin-bottom: 20px;">✨ 100% Free • No Sign Up • No Email Required • Instant DOCX</div>',
     h1: 'PDF to Word converter free, <span style="color: #059669;">no sign up</span>',
     intro: 'Convert any PDF into editable Microsoft Word (DOCX) format with no sign up, no email address, and no account required. 100% free and private in-browser conversion.',
     articleTitle: 'Why We Offer 100% Free PDF to Word Conversion Without Sign Up or Accounts',
@@ -58,6 +59,7 @@ const subpages = [
     metaTitle: 'Convert PDF to Word Free (Without Changing Format) - PDFtoWordFree',
     description: 'Convert PDF to Word free online without changing format at pdftowordfree.org. Preserves exact tables, font styles, headings, and alignments with 100% in-browser privacy.',
     canonical: 'https://www.pdftowordfree.org/pdf-to-word-without-changing-format',
+    badge: '<div id="hero-badge" style="display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 9999px; background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8; font-size: 13px; font-weight: 600; margin-bottom: 20px;">✨ 100% Free • Precise Formatting • Layout &amp; Table Preservation</div>',
     h1: 'Convert PDF to Word <span style="color: #2563eb;">Without Changing Format</span>',
     intro: 'Preserve exact typography, multi-column tables, line baselines, bullet points, and page margins when converting PDF to Word (DOCX).',
     articleTitle: 'Preserving Layouts, Tables & Margins: The Complete Technical Overview',
@@ -83,6 +85,7 @@ const subpages = [
     metaTitle: 'Convert Locked PDF to Word Free (Password Protected) - PDFtoWordFree',
     description: 'Convert locked or password-protected PDF to Word DOCX free online. In-browser client-side decryption with zero server uploads and 100% confidentiality.',
     canonical: 'https://www.pdftowordfree.org/convert-locked-pdf-to-word',
+    badge: '<div id="hero-badge" style="display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 9999px; background: #fffbeb; border: 1px solid #fde68a; color: #b45309; font-size: 13px; font-weight: 600; margin-bottom: 20px;">✨ 100% Free • Password Decryption • Client-Side Security</div>',
     h1: 'Convert <span style="color: #f59e0b;">Locked PDF</span> to <span style="color: #2563eb;">Word Online</span>',
     intro: 'Decrypt password-protected or restricted PDF documents and export editable Word (DOCX) files with 100% in-browser confidentiality.',
     articleTitle: 'Client-Side Decryption: How to Convert Password-Protected PDFs Safely',
@@ -104,6 +107,7 @@ const subpages = [
     metaTitle: 'Convert PDF to DOCX Free (No Sign Up & 100% Private) - PDFtoWordFree',
     description: 'Convert PDF to DOCX free online with no sign up. Fast, high accuracy layout preservation, 100% in-browser privacy with zero server uploads.',
     canonical: 'https://www.pdftowordfree.org/pdf-to-docx',
+    badge: '<div id="hero-badge" style="display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 9999px; background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8; font-size: 13px; font-weight: 600; margin-bottom: 20px;">✨ 100% Free • Native DOCX Export • ISO/IEC 29500 Standard</div>',
     h1: 'Convert <span style="color: #ef4444;">PDF</span> to <span style="color: #2563eb;">DOCX Online</span> Free',
     intro: 'Transform any PDF document into standard Microsoft Word Office OpenXML (.docx) format with high accuracy and 100% client-side privacy.',
     articleTitle: 'Understanding the ISO/IEC 29500 Office OpenXML (.docx) Standard',
@@ -135,6 +139,7 @@ const subpages = [
     metaTitle: 'Convert Scanned PDF to Word (OCR Free) - PDFtoWordFree',
     description: 'Convert scanned PDF to Word DOCX free online. Extract selectable and editable text, tables, and headings from scanned documents and images with zero uploads.',
     canonical: 'https://www.pdftowordfree.org/scanned-pdf-to-word',
+    badge: '<div id="hero-badge" style="display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 9999px; background: #faf5ff; border: 1px solid #e9d5ff; color: #7e22ce; font-size: 13px; font-weight: 600; margin-bottom: 20px;">✨ 100% Free • OCR Technology • Paper Scans to Word • No Account</div>',
     h1: 'Scanned PDF to Word <span style="color: #9333ea;">with OCR</span>',
     intro: 'Extract selectable, editable text, headings, and tabular data from scanned paper documents, receipts, contracts, and image-based PDFs with in-browser OCR.',
     articleTitle: 'How to Extract Text from Scanned PDFs and Photos with OCR',
@@ -174,10 +179,25 @@ const subpages = [
   {
     dir: 'es/convertir-pdf-a-word',
     lang: 'es',
+    faqs: [
+      {
+        q: '¿Cómo convertir PDF a Word gratis sin registro?',
+        a: 'Arrastra tu archivo PDF al conversor en PDFtoWordFree.org. El archivo se procesa directamente en tu navegador sin necesidad de crear cuenta, sin registrarte y sin introducir tu correo electrónico.'
+      },
+      {
+        q: '¿Es seguro convertir documentos PDF confidenciales aquí?',
+        a: 'Sí, totalmente seguro. PDFtoWordFree utiliza tecnología WebAssembly en el cliente, lo que significa que tus archivos nunca se suben a ningún servidor externo. Todo ocurre en la memoria de tu dispositivo.'
+      },
+      {
+        q: '¿Conserva el formato original, tablas y fuentes?',
+        a: 'Sí. Nuestro motor reconstruye la jerarquía visual de fuentes, tablas de varias columnas, márgenes y alineaciones exactas en formato editable de Microsoft Word (.docx).'
+      }
+    ],
     title: 'Convertir PDF a Word Gratis (Sin Registro) - PDFtoWordFree',
     metaTitle: 'Convertir PDF a Word Gratis (Sin Registro) - PDFtoWordFree',
     description: 'Convierte PDF a Word (DOCX) gratis online en pdftowordfree.org. Sin registro, sin email y 100% privado en tu navegador con descarga inmediata.',
     canonical: 'https://www.pdftowordfree.org/es/convertir-pdf-a-word',
+    badge: '<div id="hero-badge" style="display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 9999px; background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8; font-size: 13px; font-weight: 600; margin-bottom: 20px;">✨ 100% Gratis • Sin Registro • Sin Correo • Conversión Privada</div>',
     h1: 'Convertir <span style="color: #ef4444;">PDF</span> a <span style="color: #2563eb;">Word Gratis (Sin Registro)</span>',
     intro: 'Convierte tus documentos PDF a archivos Word editables (DOCX) en segundos con total privacidad en el navegador. Sin registro ni límites.',
     articleTitle: 'Conversor de PDF a Word 100% Gratuito y Privado en tu Navegador',
@@ -187,6 +207,32 @@ const subpages = [
         <p style="margin-bottom: 12px;">A diferencia de otros conversores en línea que suben tus archivos personales a servidores en la nube desconocidos, PDFtoWordFree opera completamente en tu navegador. Tus contratos, declaraciones y tareas nunca salen de tu ordenador o teléfono.</p>
         <p>Sin cuentas, sin correos electrónicos y sin marcas de agua. Obtén un archivo Microsoft Word (.docx) perfectamente editable conservando fuentes, tablas y encabezados originales.</p>
       </section>
+      <section style="margin-bottom: 24px;">
+        <h3 style="font-size: 20px; font-weight: 700; color: #0f172a; margin-bottom: 12px;">Ventajas clave: Sin Registro, Sin Correo y 100% Privado</h3>
+        <ul style="margin-left: 20px; line-height: 1.8;">
+          <li><strong>Sin Registro ni Cuentas:</strong> No necesitas registrarte ni iniciar sesión. Convierte tus archivos al instante.</li>
+          <li><strong>Cero Correos Electrónicos:</strong> No solicitamos tu email ni te enviamos publicidad no deseada.</li>
+          <li><strong>Privacidad Total en el Navegador:</strong> Todos los documentos se procesan en la memoria local de tu dispositivo.</li>
+          <li><strong>Descarga Inmediata en DOCX:</strong> Obtén tu archivo editable de Microsoft Word sin demoras ni colas de espera.</li>
+        </ul>
+      </section>
+      <section style="margin-bottom: 24px;">
+        <h3 style="font-size: 20px; font-weight: 700; color: #0f172a; margin-bottom: 12px;">Preguntas Frecuentes (FAQ)</h3>
+        <div style="space-y: 12px;">
+          <div style="margin-bottom: 12px;">
+            <strong>¿Cómo convertir PDF a Word gratis sin registro?</strong>
+            <p style="margin-top: 4px;">Arrastra tu archivo PDF al área de conversión superior. El motor local generará tu archivo DOCX editable al instante sin pedirte registrarte ni dar tu correo.</p>
+          </div>
+          <div style="margin-bottom: 12px;">
+            <strong>¿Se conservan las tablas y el diseño del documento?</strong>
+            <p style="margin-top: 4px;">Sí, nuestro motor reconstruye las columnas, celdas de tablas, fuentes y sangrías exactamente como en el PDF original.</p>
+          </div>
+          <div>
+            <strong>¿Hay límite de páginas o descargas?</strong>
+            <p style="margin-top: 4px;">No, puedes convertir tantos documentos como desees de forma completamente gratuita e ilimitada.</p>
+          </div>
+        </div>
+      </section>
     `
   },
   {
@@ -195,6 +241,7 @@ const subpages = [
     metaTitle: 'Privacy Policy - PDFtoWordFree.org',
     description: 'Read the PDFtoWordFree privacy policy. Learn about our zero-server client-side conversion architecture, cookie usage, Google AdSense disclosures, and GDPR/CCPA compliance.',
     canonical: 'https://www.pdftowordfree.org/privacy-policy',
+    badge: '<div id="hero-badge" style="display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 9999px; background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8; font-size: 13px; font-weight: 600; margin-bottom: 20px;">🔒 100% Client-Side Privacy Guarantee</div>',
     h1: 'Privacy Policy &bull; <span style="color: #2563eb;">PDFtoWordFree</span>',
     intro: 'Our zero-server document privacy guarantee. Learn how client-side WebAssembly conversion protects your confidential data, alongside our Google AdSense and cookie disclosures.',
     articleTitle: 'Comprehensive Privacy Policy &amp; Advertising Transparency',
@@ -215,6 +262,7 @@ const subpages = [
     metaTitle: 'Terms of Service - PDFtoWordFree.org',
     description: 'Review the PDFtoWordFree terms of service. Understand user agreements, document ownership, acceptable usage, and liability disclaimers for our free online tools.',
     canonical: 'https://www.pdftowordfree.org/terms-of-service',
+    badge: '<div id="hero-badge" style="display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 9999px; background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8; font-size: 13px; font-weight: 600; margin-bottom: 20px;">📄 User Agreement &amp; Acceptable Use</div>',
     h1: 'Terms of Service &bull; <span style="color: #2563eb;">PDFtoWordFree</span>',
     intro: 'User agreement, document copyright ownership, acceptable usage, and disclaimers for pdftowordfree.org free online document tools.',
     articleTitle: 'Terms of Service &amp; Usage Agreement',
@@ -233,6 +281,7 @@ const subpages = [
     metaTitle: 'About Us - PDFtoWordFree.org',
     description: 'Learn about PDFtoWordFree, our mission to democratize free document conversion, our 100% client-side WebAssembly technology, and our team commitments.',
     canonical: 'https://www.pdftowordfree.org/about-us',
+    badge: '<div id="hero-badge" style="display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 9999px; background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8; font-size: 13px; font-weight: 600; margin-bottom: 20px;">ℹ️ About Our Platform &amp; Mission</div>',
     h1: 'About <span style="color: #2563eb;">PDFtoWordFree</span>',
     intro: 'Empowering individuals, students, and businesses worldwide with private, fast, and 100% free document conversion tools without subscriptions or server uploads.',
     articleTitle: 'Our Mission: Private, Frictionless Document Freedom',
@@ -250,6 +299,7 @@ const subpages = [
     metaTitle: 'Contact Us - PDFtoWordFree.org',
     description: 'Get in touch with the PDFtoWordFree team. Reach out for technical support, bug reports, feature requests, or partnership inquiries.',
     canonical: 'https://www.pdftowordfree.org/contact',
+    badge: '<div id="hero-badge" style="display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 9999px; background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8; font-size: 13px; font-weight: 600; margin-bottom: 20px;">✉️ Engineering &amp; User Support Desk</div>',
     h1: 'Contact <span style="color: #2563eb;">PDFtoWordFree Team</span>',
     intro: 'Have questions, formatting feedback, or need help with a complex document? Reach out to our engineering and support desk directly.',
     articleTitle: 'Contact Our Engineering &amp; Support Desk',
@@ -268,6 +318,7 @@ const subpages = [
     metaTitle: 'PDF & Document Conversion Guides - PDFtoWordFree.org',
     description: 'Explore authoritative technical guides, typography preservation tutorials, security research, and practical walkthroughs by the PDFtoWordFree engineering team.',
     canonical: 'https://www.pdftowordfree.org/guides',
+    badge: '<div id="hero-badge" style="display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 9999px; background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8; font-size: 13px; font-weight: 600; margin-bottom: 20px;">📚 Technical Knowledge Base • Engineering Guides</div>',
     h1: 'PDF &amp; Document Conversion <span style="color: #2563eb;">Knowledge Guides</span>',
     intro: 'In-depth technical guides, formatting tutorials, security research, and practical walkthroughs published by the PDFtoWordFree engineering desk.',
     articleTitle: 'Authoritative Document Knowledge Base &amp; Technical Library',
@@ -291,6 +342,7 @@ const subpages = [
     metaTitle: `${g.metaTitle} - PDFtoWordFree`,
     description: g.description,
     canonical: `https://www.pdftowordfree.org/guides/${g.slug}`,
+    badge: '<div id="hero-badge" style="display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 9999px; background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8; font-size: 13px; font-weight: 600; margin-bottom: 20px;">📖 In-Depth Technical Guide • PDFtoWordFree</div>',
     h1: g.title,
     intro: g.intro,
     articleTitle: `${g.title} &bull; Technical Publication`,
@@ -339,9 +391,73 @@ for (const page of subpages) {
   html = html.replace(/<meta property="og:url" content=".*?" \/>/i, `<meta property="og:url" content="${page.canonical}" />`);
   html = html.replace(/<meta property="twitter:url" content=".*?" \/>/i, `<meta property="twitter:url" content="${page.canonical}" />`);
 
+  // Replace Hero Badge
+  if (page.badge) {
+    html = html.replace(/<div id="hero-badge"[\s\S]*?<\/div>/i, page.badge);
+  }
+
   // Replace H1 and Pre-rendered intro for Search Spiders (using [\s\S]*? to match multiline template tags)
   html = html.replace(/<h1 style="[^"]*">[\s\S]*?<\/h1>/i, `<h1 style="font-size: 38px; font-weight: 900; color: #0f172a; margin-bottom: 16px; line-height: 1.2;">${page.h1}</h1>`);
   html = html.replace(/<p style="font-size: 18px; color: #475569; max-width: 680px; margin: 0 auto 32px; line-height: 1.6;">[\s\S]*?<\/p>/i, `<p style="font-size: 18px; color: #475569; max-width: 680px; margin: 0 auto 32px; line-height: 1.6;">${page.intro}</p>`);
+
+  // Localize pre-rendered shell for Spanish pages
+  if (page.lang === 'es') {
+    html = html.replace(
+      /<p style="font-size: 16px; font-weight: 600; color: #1e293b; margin-bottom: 8px;">[\s\S]*?<\/p>/i,
+      '<p style="font-size: 16px; font-weight: 600; color: #1e293b; margin-bottom: 8px;">Arrastra tus archivos PDF aquí, o busca en tu dispositivo</p>'
+    );
+    html = html.replace(
+      /<p style="font-size: 13px; color: #64748b;">Loading interactive PDF to Word conversion engine\.\.\.<\/p>/i,
+      '<p style="font-size: 13px; color: #64748b;">Cargando motor interactivo de conversión de PDF a Word...</p>'
+    );
+    html = html.replace(
+      /<nav style="display: flex; gap: 20px; font-size: 14px; font-weight: 500; align-items: center; flex-wrap: wrap;">[\s\S]*?<\/nav>/i,
+      `<nav style="display: flex; gap: 20px; font-size: 14px; font-weight: 500; align-items: center; flex-wrap: wrap;">
+          <a href="/" style="color: #475569; text-decoration: none;">Inicio</a>
+          <a href="/pdf-to-word-no-sign-up" style="color: #475569; text-decoration: none;">Sin Registro</a>
+          <a href="/pdf-to-word-without-changing-format" style="color: #475569; text-decoration: none;">Mantener Formato</a>
+          <a href="/pdf-to-docx" style="color: #475569; text-decoration: none;">PDF a DOCX</a>
+          <a href="/scanned-pdf-to-word" style="color: #475569; text-decoration: none;">PDF Escaneado (OCR)</a>
+          <a href="/guides" style="color: #2563eb; text-decoration: none; font-weight: bold;">Guías</a>
+          <a href="/" style="color: #475569; text-decoration: none;">English</a>
+        </nav>`
+    );
+    html = html.replace(
+      /<!-- Quick Trending Tools Badges -->[\s\S]*?<\/div>/i,
+      `<!-- Quick Trending Tools Badges -->
+        <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 24px; font-size: 13px;">
+          <span style="color: #64748b; font-weight: 600; padding: 4px 8px;">⚡ Popular:</span>
+          <a href="/pdf-to-word-no-sign-up" style="padding: 4px 12px; border-radius: 9999px; background: #ecfdf5; border: 1px solid #a7f3d0; color: #047857; font-weight: 600; text-decoration: none;">Sin Registro</a>
+          <a href="/scanned-pdf-to-word" style="padding: 4px 12px; border-radius: 9999px; background: #faf5ff; border: 1px solid #e9d5ff; color: #7e22ce; font-weight: 600; text-decoration: none;">PDF Escaneado (OCR)</a>
+          <a href="/pdf-to-word-without-changing-format" style="padding: 4px 12px; border-radius: 9999px; background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8; font-weight: 600; text-decoration: none;">Mantener Formato</a>
+          <a href="/convert-locked-pdf-to-word" style="padding: 4px 12px; border-radius: 9999px; background: #fffbeb; border: 1px solid #fde68a; color: #b45309; font-weight: 600; text-decoration: none;">PDF con Contraseña</a>
+        </div>`
+    );
+    html = html.replace(
+      /&copy; 2026 pdftowordfree\.org &bull; 100% Free &amp; Private Document Tools/i,
+      '&copy; 2026 pdftowordfree.org &bull; Herramientas de documentos 100% gratuitas y privadas'
+    );
+    html = html.replace(
+      /<a href="\/guides" style="color: #475569; text-decoration: underline;">Guides &amp; Articles<\/a>/i,
+      '<a href="/guides" style="color: #475569; text-decoration: underline;">Guías y Artículos</a>'
+    );
+    html = html.replace(
+      /<a href="\/about-us" style="color: #475569; text-decoration: underline;">About Us<\/a>/i,
+      '<a href="/about-us" style="color: #475569; text-decoration: underline;">Sobre Nosotros</a>'
+    );
+    html = html.replace(
+      /<a href="\/contact" style="color: #475569; text-decoration: underline;">Contact Us<\/a>/i,
+      '<a href="/contact" style="color: #475569; text-decoration: underline;">Contacto</a>'
+    );
+    html = html.replace(
+      /<a href="\/privacy-policy" style="color: #475569; text-decoration: underline;">Privacy Policy<\/a>/i,
+      '<a href="/privacy-policy" style="color: #475569; text-decoration: underline;">Política de Privacidad</a>'
+    );
+    html = html.replace(
+      /<a href="\/terms-of-service" style="color: #475569; text-decoration: underline;">Terms of Service<\/a>/i,
+      '<a href="/terms-of-service" style="color: #475569; text-decoration: underline;">Términos de Servicio</a>'
+    );
+  }
 
   // Inject Schema.org FAQPage JSON-LD if FAQs exist
   if (page.faqs && page.faqs.length > 0) {
@@ -379,15 +495,20 @@ for (const page of subpages) {
   // If page has custom article title & HTML, replace the editorial article block
   if (page.articleTitle && page.articleHtml) {
     const articleRegex = /<article style="text-align: left; margin-top: 48px; border-top: 1px solid #e2e8f0; padding-top: 36px; color: #334155; line-height: 1.7; font-size: 15px;">[\s\S]*?<\/article>/i;
-    const replacementArticle = `
-      <article style="text-align: left; margin-top: 48px; border-top: 1px solid #e2e8f0; padding-top: 36px; color: #334155; line-height: 1.7; font-size: 15px;">
-        <header style="margin-bottom: 24px;">
-          <span style="font-size: 12px; font-weight: 700; color: #2563eb; text-transform: uppercase; letter-spacing: 0.05em; background: #eff6ff; padding: 4px 10px; border-radius: 9999px;">Publisher Content &bull; PDFtoWordFree.org</span>
-          <h2 style="font-size: 26px; font-weight: 800; color: #0f172a; margin-top: 12px; margin-bottom: 8px;">
-            ${page.articleTitle}
-          </h2>
-        </header>
-        ${page.articleHtml}
+    const toolsNavHtml = page.lang === 'es' ? `
+        <section style="margin-top: 36px; padding-top: 24px; border-top: 1px solid #e2e8f0;">
+          <h3 style="font-size: 18px; font-weight: 700; color: #0f172a; margin-bottom: 10px;">Explora Nuestras Herramientas Gratuitas:</h3>
+          <ul style="font-size: 14px; color: #475569; line-height: 1.8; margin-left: 20px;">
+            <li><a href="/" style="color: #2563eb; font-weight: 600;">Conversor de PDF a Word</a>: Convierte documentos PDF estándar a formato editable de Word.</li>
+            <li><a href="/pdf-to-word-no-sign-up" style="color: #059669; font-weight: 600;">PDF a Word (Sin Registro)</a>: Conversión 100% gratuita sin registrarse ni cuenta.</li>
+            <li><a href="/scanned-pdf-to-word" style="color: #7e22ce; font-weight: 600;">PDF Escaneado a Word (OCR)</a>: Extrae texto editable de documentos y fotos escaneadas.</li>
+            <li><a href="/pdf-to-word-without-changing-format" style="color: #2563eb; font-weight: 600;">Convertir sin Cambiar Formato</a>: Conserva fuentes, tablas cuadriculadas y márgenes intactos.</li>
+            <li><a href="/convert-locked-pdf-to-word" style="color: #d97706; font-weight: 600;">Convertir PDF Protegido</a>: Desbloquea contraseñas en tu navegador de forma segura.</li>
+            <li><a href="/pdf-to-docx" style="color: #2563eb; font-weight: 600;">Conversor PDF a DOCX</a>: Genera archivos nativos Office OpenXML (.docx).</li>
+            <li><a href="/guides" style="color: #2563eb; font-weight: 600;">Centro de Guías Técnicas</a>: Aprende sobre tipografía, seguridad y WebAssembly.</li>
+          </ul>
+        </section>
+    ` : `
         <section style="margin-top: 36px; padding-top: 24px; border-top: 1px solid #e2e8f0;">
           <h3 style="font-size: 18px; font-weight: 700; color: #0f172a; margin-bottom: 10px;">Explore Our Free Document Tools:</h3>
           <ul style="font-size: 14px; color: #475569; line-height: 1.8; margin-left: 20px;">
@@ -400,6 +521,18 @@ for (const page of subpages) {
             <li><a href="/guides" style="color: #2563eb; font-weight: 600;">Knowledge Base &amp; Technical Guides</a>: Explore in-depth articles on typography, security, and OCR.</li>
           </ul>
         </section>
+    `;
+
+    const replacementArticle = `
+      <article style="text-align: left; margin-top: 48px; border-top: 1px solid #e2e8f0; padding-top: 36px; color: #334155; line-height: 1.7; font-size: 15px;">
+        <header style="margin-bottom: 24px;">
+          <span style="font-size: 12px; font-weight: 700; color: #2563eb; text-transform: uppercase; letter-spacing: 0.05em; background: #eff6ff; padding: 4px 10px; border-radius: 9999px;">${page.lang === 'es' ? 'Contenido Editorial &bull; PDFtoWordFree.org' : 'Publisher Content &bull; PDFtoWordFree.org'}</span>
+          <h2 style="font-size: 26px; font-weight: 800; color: #0f172a; margin-top: 12px; margin-bottom: 8px;">
+            ${page.articleTitle}
+          </h2>
+        </header>
+        ${page.articleHtml}
+        ${toolsNavHtml}
       </article>
     `;
     html = html.replace(articleRegex, replacementArticle);

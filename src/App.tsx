@@ -411,13 +411,12 @@ export const App: React.FC = () => {
               <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
                 {/* Dynamic Title & Badge per Sub-tool */}
                 <div className="text-center mb-10">
-                  <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 dark:bg-blue-950/70 border border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300 text-xs sm:text-sm font-semibold mb-6 shadow-sm">
-                    <Sparkles className="w-4 h-4 text-amber-500" />
-                    <span>100% Free • No Sign Up • No Account Needed • Zero Email</span>
-                  </div>
-
                   {currentPath === '/es/convertir-pdf-a-word' ? (
                     <>
+                      <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 dark:bg-blue-950/70 border border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300 text-xs sm:text-sm font-semibold mb-6 shadow-sm">
+                        <Sparkles className="w-4 h-4 text-amber-500" />
+                        <span>100% Gratis • Sin Registro • Sin Correo • Conversión Privada</span>
+                      </div>
                       <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-slate-900 dark:text-white tracking-tight leading-[1.15]">
                         Convertir <span className="text-red-500">PDF</span> a{' '}
                         <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-500">
@@ -430,6 +429,10 @@ export const App: React.FC = () => {
                     </>
                   ) : currentPath === '/pdf-to-word-no-sign-up' ? (
                     <>
+                      <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-50 dark:bg-emerald-950/70 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-xs sm:text-sm font-semibold mb-6 shadow-sm">
+                        <Sparkles className="w-4 h-4 text-emerald-500" />
+                        <span>100% Free • No Sign Up • No Email Required • Instant DOCX</span>
+                      </div>
                       <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-slate-900 dark:text-white tracking-tight leading-[1.15]">
                         PDF to Word converter free, <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 via-teal-600 to-blue-600">no sign up</span>
                       </h1>
@@ -439,6 +442,10 @@ export const App: React.FC = () => {
                     </>
                   ) : currentPath === '/pdf-to-word-without-changing-format' ? (
                     <>
+                      <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 dark:bg-blue-950/70 border border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300 text-xs sm:text-sm font-semibold mb-6 shadow-sm">
+                        <Sparkles className="w-4 h-4 text-blue-500" />
+                        <span>100% Free • Precise Formatting • Layout &amp; Table Preservation</span>
+                      </div>
                       <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-slate-900 dark:text-white tracking-tight leading-[1.15]">
                         Convert PDF to Word <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-500">Without Changing Format</span>
                       </h1>
@@ -448,6 +455,10 @@ export const App: React.FC = () => {
                     </>
                   ) : currentPath === '/convert-locked-pdf-to-word' ? (
                     <>
+                      <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-50 dark:bg-amber-950/70 border border-amber-200 dark:border-amber-800 text-amber-700 dark:text-amber-300 text-xs sm:text-sm font-semibold mb-6 shadow-sm">
+                        <Sparkles className="w-4 h-4 text-amber-500" />
+                        <span>100% Free • Password Decryption • Client-Side Security</span>
+                      </div>
                       <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-slate-900 dark:text-white tracking-tight leading-[1.15]">
                         Convert <span className="text-amber-500">Locked PDF</span> to{' '}
                         <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-500">
@@ -460,6 +471,10 @@ export const App: React.FC = () => {
                     </>
                   ) : currentPath === '/pdf-to-docx' ? (
                     <>
+                      <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 dark:bg-blue-950/70 border border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300 text-xs sm:text-sm font-semibold mb-6 shadow-sm">
+                        <Sparkles className="w-4 h-4 text-blue-500" />
+                        <span>100% Free • Native DOCX Export • ISO/IEC 29500 Standard</span>
+                      </div>
                       <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-slate-900 dark:text-white tracking-tight leading-[1.15]">
                         Convert <span className="text-red-500">PDF</span> to{' '}
                         <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-500">
@@ -472,6 +487,10 @@ export const App: React.FC = () => {
                     </>
                   ) : currentPath === '/scanned-pdf-to-word' ? (
                     <>
+                      <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-purple-50 dark:bg-purple-950/70 border border-purple-200 dark:border-purple-800 text-purple-700 dark:text-purple-300 text-xs sm:text-sm font-semibold mb-6 shadow-sm">
+                        <Sparkles className="w-4 h-4 text-purple-500" />
+                        <span>100% Free • OCR Technology • Paper Scans to Word • No Account</span>
+                      </div>
                       <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-slate-900 dark:text-white tracking-tight leading-[1.15]">
                         Scanned PDF to Word <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-600 via-indigo-600 to-blue-600">with OCR</span>
                       </h1>
@@ -481,6 +500,10 @@ export const App: React.FC = () => {
                     </>
                   ) : (
                     <>
+                      <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 dark:bg-blue-950/70 border border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300 text-xs sm:text-sm font-semibold mb-6 shadow-sm">
+                        <Sparkles className="w-4 h-4 text-amber-500" />
+                        <span>100% Free • Fast In-Browser Conversion • 100% Private</span>
+                      </div>
                       <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-slate-900 dark:text-white tracking-tight leading-[1.15]">
                         Convert <span className="text-red-500">PDF</span> to{' '}
                         <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-500">
@@ -530,37 +553,71 @@ export const App: React.FC = () => {
                 </div>
 
                 {/* Format Preservation Feature Banner */}
-                <div className="mb-6 p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-xl bg-blue-100 dark:bg-blue-950/80 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
-                      <SlidersHorizontal className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-                    </div>
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
-                          Format Preservation Mode
-                        </span>
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
-                          Active • Zero Distortion
-                        </span>
+                {currentPath === '/es/convertir-pdf-a-word' ? (
+                  <div className="mb-6 p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                      <div className="w-9 h-9 rounded-xl bg-blue-100 dark:bg-blue-950/80 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+                        <SlidersHorizontal className="w-4 h-4 text-blue-600 dark:text-blue-400" />
                       </div>
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                        Reconstructs original fonts, table grids, margins, line spacing, and headings without changing format.
-                      </p>
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
+                            Modo de Conservación de Formato
+                          </span>
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                            Activo • Cero Distorsión
+                          </span>
+                        </div>
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                          Reconstruye fuentes originales, tablas cuadriculadas, márgenes, interlineado y encabezados sin alterar el formato.
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3 text-xs font-medium text-slate-600 dark:text-slate-300 self-start sm:self-center">
+                      <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
+                        <CheckCircle2 className="w-3.5 h-3.5" /> Fuentes Coincidentes
+                      </span>
+                      <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
+                        <CheckCircle2 className="w-3.5 h-3.5" /> Tablas Conservadas
+                      </span>
+                      <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
+                        <CheckCircle2 className="w-3.5 h-3.5" /> Márgenes Intactos
+                      </span>
                     </div>
                   </div>
-                  <div className="flex items-center gap-3 text-xs font-medium text-slate-600 dark:text-slate-300 self-start sm:self-center">
-                    <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
-                      <CheckCircle2 className="w-3.5 h-3.5" /> Fonts Matched
-                    </span>
-                    <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
-                      <CheckCircle2 className="w-3.5 h-3.5" /> Tables Retained
-                    </span>
-                    <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
-                      <CheckCircle2 className="w-3.5 h-3.5" /> Margins Kept
-                    </span>
+                ) : (
+                  <div className="mb-6 p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                      <div className="w-9 h-9 rounded-xl bg-blue-100 dark:bg-blue-950/80 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+                        <SlidersHorizontal className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+                      </div>
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
+                            Format Preservation Mode
+                          </span>
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                            Active • Zero Distortion
+                          </span>
+                        </div>
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                          Reconstructs original fonts, table grids, margins, line spacing, and headings without changing format.
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3 text-xs font-medium text-slate-600 dark:text-slate-300 self-start sm:self-center">
+                      <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
+                        <CheckCircle2 className="w-3.5 h-3.5" /> Fonts Matched
+                      </span>
+                      <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
+                        <CheckCircle2 className="w-3.5 h-3.5" /> Tables Retained
+                      </span>
+                      <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
+                        <CheckCircle2 className="w-3.5 h-3.5" /> Margins Kept
+                      </span>
+                    </div>
                   </div>
-                </div>
+                )}
 
                 {/* Interactive Tool Area - Designated functional container */}
                 <div id="interactive-converter-tool" aria-label="Interactive File Conversion Utility">
@@ -570,6 +627,7 @@ export const App: React.FC = () => {
                       onFilesSelected={handleFilesSelected}
                       onLoadSample={handleLoadSample}
                       isProcessing={isConvertingAny}
+                      isSpanish={currentPath === '/es/convertir-pdf-a-word'}
                     />
                   </div>
 

@@ -5,12 +5,14 @@ interface DropZoneProps {
   onFilesSelected: (files: File[]) => void;
   onLoadSample: () => void;
   isProcessing?: boolean;
+  isSpanish?: boolean;
 }
 
 export const DropZone: React.FC<DropZoneProps> = ({
   onFilesSelected,
   onLoadSample,
   isProcessing = false,
+  isSpanish = false,
 }) => {
   const [isDragOver, setIsDragOver] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -99,13 +101,26 @@ export const DropZone: React.FC<DropZoneProps> = ({
 
         {/* Main CTA Text */}
         <h3 className="text-xl sm:text-2xl font-bold text-slate-800 dark:text-white mb-2">
-          Drop your PDF files here, or{' '}
-          <span className="text-blue-600 dark:text-blue-400 underline decoration-2 underline-offset-4">
-            browse computer
-          </span>
+          {isSpanish ? (
+            <>
+              Arrastra tus archivos PDF aquí, o{' '}
+              <span className="text-blue-600 dark:text-blue-400 underline decoration-2 underline-offset-4">
+                busca en tu dispositivo
+              </span>
+            </>
+          ) : (
+            <>
+              Drop your PDF files here, or{' '}
+              <span className="text-blue-600 dark:text-blue-400 underline decoration-2 underline-offset-4">
+                browse computer
+              </span>
+            </>
+          )}
         </h3>
         <p className="text-sm text-slate-500 dark:text-slate-400 max-w-md mb-6">
-          Convert one or multiple PDF documents into editable Word (.docx) files instantly. 100% free and client-side private.
+          {isSpanish
+            ? 'Convierte uno o varios documentos PDF en archivos Word (.docx) editables al instante. 100% gratis y privado.'
+            : 'Convert one or multiple PDF documents into editable Word (.docx) files instantly. 100% free and client-side private.'}
         </p>
 
         {/* Upload Action Button */}
@@ -115,7 +130,7 @@ export const DropZone: React.FC<DropZoneProps> = ({
             className="px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold shadow-md shadow-blue-600/30 transition-all flex items-center gap-2 group-hover:shadow-lg"
           >
             <Plus className="w-4 h-4" />
-            <span>Select PDF Files</span>
+            <span>{isSpanish ? 'Seleccionar archivos PDF' : 'Select PDF Files'}</span>
           </button>
 
           <button
@@ -127,7 +142,7 @@ export const DropZone: React.FC<DropZoneProps> = ({
             className="px-4 py-3 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-sm font-medium transition-colors flex items-center gap-1.5"
           >
             <Sparkles className="w-4 h-4 text-amber-500" />
-            <span>Try Sample PDF</span>
+            <span>{isSpanish ? 'Probar PDF de muestra' : 'Try Sample PDF'}</span>
           </button>
         </div>
 
@@ -135,19 +150,19 @@ export const DropZone: React.FC<DropZoneProps> = ({
         <div className="mt-8 pt-6 border-t border-slate-100 dark:border-slate-800/80 flex flex-wrap items-center justify-center gap-y-2 gap-x-6 text-xs text-slate-500 dark:text-slate-400">
           <span className="flex items-center gap-1.5">
             <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-            No registration required
+            {isSpanish ? 'Sin registro requerido' : 'No registration required'}
           </span>
           <span className="flex items-center gap-1.5">
             <Shield className="w-4 h-4 text-blue-500" />
-            Zero server uploads
+            {isSpanish ? 'Sin subir a servidores' : 'Zero server uploads'}
           </span>
           <span className="flex items-center gap-1.5">
             <Zap className="w-4 h-4 text-amber-500" />
-            Preserves formatting & tables
+            {isSpanish ? 'Conserva formato y tablas' : 'Preserves formatting & tables'}
           </span>
           <span className="flex items-center gap-1.5">
             <FileType className="w-4 h-4 text-purple-500" />
-            Multi-file batch conversion
+            {isSpanish ? 'Conversión por lotes' : 'Multi-file batch conversion'}
           </span>
         </div>
       </div>
