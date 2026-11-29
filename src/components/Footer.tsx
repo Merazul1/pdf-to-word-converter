@@ -3,9 +3,10 @@ import { FileText, ShieldCheck, Heart } from 'lucide-react';
 
 interface FooterProps {
   onNavigate?: (path: string) => void;
+  onOpenConsent?: () => void;
 }
 
-export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
+export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenConsent }) => {
   const handleLink = (e: React.MouseEvent<HTMLAnchorElement>, path: string) => {
     e.preventDefault();
     onNavigate?.(path);
@@ -138,7 +139,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                   onClick={(e) => handleLink(e, '/guides/client-side-vs-server-pdf-conversion-security')}
                   className="text-slate-500 hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400 transition-colors"
                 >
-                  WebAssembly Privacy Guide
+                  Client-Side Privacy Guide
                 </a>
               </li>
               <li>
@@ -204,6 +205,15 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                   Terms of Service
                 </a>
               </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={onOpenConsent}
+                  className="text-slate-500 hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400 transition-colors text-left"
+                >
+                  Cookie &amp; Consent Preferences
+                </button>
+              </li>
             </ul>
           </div>
         </div>
@@ -214,6 +224,13 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
             © {new Date().getFullYear()} <strong className="text-slate-700 dark:text-slate-200">pdftowordfree.org</strong> • Free Online Document Tools.
           </div>
           <div className="flex items-center gap-4 flex-wrap justify-center">
+            <button
+              type="button"
+              onClick={onOpenConsent}
+              className="hover:underline text-slate-500 hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400"
+            >
+              Consent Preferences
+            </button>
             <a
               href="/privacy-policy"
               onClick={(e) => handleLink(e, '/privacy-policy')}

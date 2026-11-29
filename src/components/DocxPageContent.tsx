@@ -51,7 +51,7 @@ export const DocxPageContent: React.FC = () => {
             <ul className="space-y-3 text-sm sm:text-base text-slate-600 dark:text-slate-300">
               <li className="flex items-start gap-2.5">
                 <CheckCircle className="w-5 h-5 text-emerald-500 shrink-0 mt-0.5" />
-                <span><strong>Zero Cloud Uploads:</strong> Conversions happen locally inside your browser memory using WebAssembly. No third party ever sees your file.</span>
+                <span><strong>Zero Cloud Uploads:</strong> Conversions happen locally inside your browser memory. No third party ever sees your file.</span>
               </li>
               <li className="flex items-start gap-2.5">
                 <CheckCircle className="w-5 h-5 text-emerald-500 shrink-0 mt-0.5" />

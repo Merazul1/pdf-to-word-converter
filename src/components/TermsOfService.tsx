@@ -35,7 +35,7 @@ export const TermsOfService: React.FC = () => {
             PDFtoWordFree.org is a free, web-based utility that facilitates the extraction and conversion of Portable Document Format (PDF) files into Microsoft Word (.docx) documents.
           </p>
           <p>
-            The software operates client-side within the user's web browser using JavaScript and WebAssembly. No files are transmitted to or stored on our servers.
+            The software operates client-side within the user's web browser using JavaScript and HTML5 Canvas. No files are transmitted to or stored on our servers.
           </p>
         </div>
 

@@ -98,7 +98,7 @@ export const NoSignUpPageContent: React.FC = () => {
               Legacy online converters do this because running cloud server clusters is expensive, so they use forced sign-ups to build marketing lists and sell recurring monthly subscriptions.
             </p>
             <p className="text-slate-600 dark:text-slate-400 leading-relaxed text-sm sm:text-base">
-              <strong>PDFtoWordFree.org</strong> was engineered specifically to solve this. Because our conversion engine runs <strong>directly inside your web browser</strong> using client-side WebAssembly, there are zero expensive cloud compute costs. That means you get <strong>instant, unrestricted, sign-up-free conversions forever</strong>.
+              <strong>PDFtoWordFree.org</strong> was engineered specifically to solve this. Because our conversion engine runs <strong>directly inside your web browser</strong> using client-side JavaScript execution, there are zero expensive cloud compute costs. That means you get <strong>instant, unrestricted, sign-up-free conversions forever</strong>.
             </p>
           </div>
 

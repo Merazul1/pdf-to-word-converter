@@ -256,7 +256,7 @@ export const ScannedPageContent: React.FC = () => {
                   Are my sensitive scans and private documents secure?
                 </h4>
                 <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                  Yes, 100%. Our conversion runs entirely in client-side WebAssembly inside your browser's private memory heap. Your confidential contracts, financial ledgers, and identity papers are never uploaded to any cloud server.
+                  Yes, 100%. Our conversion runs entirely in client-side memory using Mozilla PDF.js and Tesseract.js. Your confidential contracts, financial ledgers, and identity papers are never uploaded to any cloud server.
                 </p>
               </div>
             </div>

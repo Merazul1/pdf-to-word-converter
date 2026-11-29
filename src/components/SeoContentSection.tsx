@@ -31,7 +31,7 @@ export const SeoContentSection: React.FC = () => {
               Most conventional online PDF converters require you to upload your sensitive personal or business documents to a remote cloud server. This exposes confidential contracts, tax returns, resumes, and medical records to security vulnerabilities and retention risks.
             </p>
             <p className="text-slate-600 dark:text-slate-400 leading-relaxed text-sm sm:text-base">
-              <strong>PDFtoWordFree.org</strong> operates on a revolutionary <strong>100% Client-Side Architecture</strong>. Leveraging modern JavaScript, WebAssembly, and Mozilla PDF.js, all parsing and Word (.docx) generation happens strictly inside your local device’s memory. Your data never touches any external web server, ensuring total privacy and GDPR compliance.
+              <strong>PDFtoWordFree.org</strong> operates on a <strong>100% Client-Side Architecture</strong>. Leveraging modern JavaScript and Mozilla PDF.js, all parsing and Word (.docx) generation happens strictly inside your local device’s memory. Your data never touches any external web server, ensuring total privacy.
             </p>
           </div>
 

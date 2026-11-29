@@ -16,6 +16,7 @@ import { SpanishPageContent } from './components/SpanishPageContent';
 import { LockedPdfPageContent } from './components/LockedPdfPageContent';
 import { FaqSection } from './components/FaqSection';
 import { Footer } from './components/Footer';
+import { ConsentBanner } from './components/ConsentBanner';
 import { PrivacyPolicy } from './components/PrivacyPolicy';
 import { TermsOfService } from './components/TermsOfService';
 import { AboutUs } from './components/AboutUs';
@@ -80,6 +81,7 @@ export const App: React.FC = () => {
   const [queue, setQueue] = useState<FileQueueItem[]>([]);
   const [previewItem, setPreviewItem] = useState<FileQueueItem | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [isConsentOpen, setIsConsentOpen] = useState(false);
 
   // Sync dark class to <html>
   useEffect(() => {
@@ -110,59 +112,59 @@ export const App: React.FC = () => {
 
   // Sync dynamic Title, Meta Description, and Canonical URL
   useEffect(() => {
-    let title = 'Convert PDF to Word Free (No Sign Up & No Account) - PDFtoWordFree';
-    let description = 'Convert PDF to Word free online at pdftowordfree.org. No sign up, no account, no email, no trial. 100% private in-browser conversion without changing format.';
+    let title = 'PDF to Word Converter - Free, No Sign-Up | PDFtoWordFree';
+    let description = 'Convert PDF to Word free online with no sign up or email. 100% private in-browser DOCX conversion that preserves formatting and tables. Try it now.';
     let canonical = 'https://www.pdftowordfree.org/';
 
     if (currentPath === '/privacy-policy') {
-      title = 'Privacy Policy - PDFtoWordFree.org';
-      description = 'Read the PDFtoWordFree privacy policy. Learn about our zero-server client-side conversion architecture, cookie usage, Google AdSense disclosures, and GDPR/CCPA compliance.';
+      title = 'Privacy Policy - Client-Side Security | PDFtoWordFree';
+      description = 'Read the PDFtoWordFree privacy policy. Learn about our zero-server client-side conversion architecture, cookie usage, AdSense, and GDPR compliance.';
       canonical = 'https://www.pdftowordfree.org/privacy-policy';
     } else if (currentPath === '/terms-of-service') {
-      title = 'Terms of Service - PDFtoWordFree.org';
-      description = 'Review the PDFtoWordFree terms of service. Understand user agreements, document ownership, acceptable usage, and liability disclaimers for our free online tools.';
+      title = 'Terms of Service - Free Document Tools | PDFtoWordFree';
+      description = 'Review the PDFtoWordFree terms of service. Understand user rights, document ownership, acceptable usage, and privacy protections for our free tools.';
       canonical = 'https://www.pdftowordfree.org/terms-of-service';
     } else if (currentPath === '/about-us') {
-      title = 'About Us - PDFtoWordFree.org';
-      description = 'Learn about PDFtoWordFree, our mission to democratize free document conversion, our 100% client-side WebAssembly technology, and our team commitments.';
+      title = 'About Us - Free Private Document Tools | PDFtoWordFree';
+      description = 'Learn about PDFtoWordFree, our mission to democratize free document conversion, our 100% client-side technology, and our team commitments in India.';
       canonical = 'https://www.pdftowordfree.org/about-us';
     } else if (currentPath === '/contact') {
-      title = 'Contact Us - PDFtoWordFree.org';
-      description = 'Get in touch with the PDFtoWordFree team. Reach out for technical support, bug reports, feature requests, or partnership inquiries.';
+      title = 'Contact Us - Engineering & Support Desk | PDFtoWordFree';
+      description = 'Get in touch with the PDFtoWordFree team. Reach out for technical support, bug reports, feature requests, or partnership inquiries. We reply within 48h.';
       canonical = 'https://www.pdftowordfree.org/contact';
     } else if (currentPath === '/es/convertir-pdf-a-word') {
-      title = 'Convertir PDF a Word Gratis (Sin Registro) - PDFtoWordFree';
-      description = 'Convierte PDF a Word (DOCX) gratis online en pdftowordfree.org. Sin registro, sin email y 100% privado en tu navegador con descarga inmediata.';
+      title = 'Convertir PDF a Word Gratis - Sin Registro | PDFtoWord';
+      description = 'Convierte PDF a Word DOCX gratis online sin registro ni email. Conversión 100% privada en tu navegador que preserva tablas y formatos al instante.';
       canonical = 'https://www.pdftowordfree.org/es/convertir-pdf-a-word';
     } else if (currentPath === '/pdf-to-word-no-sign-up') {
-      title = 'PDF to Word No Sign Up - No Email Free | PDFtoWordFree';
+      title = 'PDF to Word No Sign Up - Free & No Email | PDFtoWordFree';
       description = 'Convert PDF to Word online with no sign up, no email, and no account required. Free instant in-browser DOCX conversion with 100% privacy.';
       canonical = 'https://www.pdftowordfree.org/pdf-to-word-no-sign-up';
     } else if (currentPath === '/pdf-to-word-without-changing-format') {
-      title = 'Convert PDF to Word Free (Without Changing Format) - PDFtoWordFree';
-      description = 'Convert PDF to Word free online without changing format at pdftowordfree.org. Preserves exact tables, font styles, headings, and alignments with 100% in-browser privacy.';
+      title = 'PDF to Word Without Changing Format | PDFtoWordFree';
+      description = 'Convert PDF to Word free online without changing format. Reconstructs tables, font styles, and margins with 100% in-browser privacy. Try it now.';
       canonical = 'https://www.pdftowordfree.org/pdf-to-word-without-changing-format';
     } else if (currentPath === '/convert-locked-pdf-to-word') {
-      title = 'Convert Locked PDF to Word Free (Password Protected) - PDFtoWordFree';
+      title = 'Convert Locked PDF to Word - Password | PDFtoWordFree';
       description = 'Convert locked or password-protected PDF to Word DOCX free online. In-browser client-side decryption with zero server uploads and 100% confidentiality.';
       canonical = 'https://www.pdftowordfree.org/convert-locked-pdf-to-word';
     } else if (currentPath === '/pdf-to-docx') {
-      title = 'Convert PDF to DOCX Free (No Sign Up & 100% Private) - PDFtoWordFree';
+      title = 'Convert PDF to DOCX Free - No Sign Up | PDFtoWordFree';
       description = 'Convert PDF to DOCX free online with no sign up. Fast, high accuracy layout preservation, 100% in-browser privacy with zero server uploads.';
       canonical = 'https://www.pdftowordfree.org/pdf-to-docx';
     } else if (currentPath === '/scanned-pdf-to-word') {
-      title = 'Convert Scanned PDF to Word (OCR Free) - PDFtoWordFree';
-      description = 'Convert scanned PDF to Word DOCX free online. Extract selectable and editable text, tables, and headings from scanned documents and images with zero uploads.';
+      title = 'Scanned PDF to Word - Free OCR Converter | PDFtoWordFree';
+      description = 'Convert scanned PDF to Word DOCX free online with real client-side OCR. Extract selectable text from scanned papers and images with zero uploads.';
       canonical = 'https://www.pdftowordfree.org/scanned-pdf-to-word';
     } else if (currentPath === '/guides') {
-      title = 'PDF & Document Conversion Guides - PDFtoWordFree.org';
-      description = 'Explore authoritative technical guides, typography preservation tutorials, security research, and practical walkthroughs by the PDFtoWordFree engineering team.';
+      title = 'Document Conversion Guides - Tutorials | PDFtoWordFree';
+      description = 'Explore authoritative technical guides, typography preservation tutorials, security research, and practical walkthroughs by the PDFtoWordFree team.';
       canonical = 'https://www.pdftowordfree.org/guides';
     } else if (currentPath.startsWith('/guides/')) {
       const slug = currentPath.replace(/^\/guides\//, '');
       const article = GUIDES_DATA.find((g) => g.slug === slug);
       if (article) {
-        title = `${article.metaTitle} - PDFtoWordFree`;
+        title = article.metaTitle;
         description = article.description;
         canonical = `https://www.pdftowordfree.org/guides/${article.slug}`;
       }
@@ -713,7 +715,16 @@ export const App: React.FC = () => {
         )}
       </main>
 
-      <Footer onNavigate={handleNavigate} />
+      <Footer
+        onNavigate={handleNavigate}
+        onOpenConsent={() => setIsConsentOpen(true)}
+      />
+
+      {/* Consent & Cookie Preferences Banner */}
+      <ConsentBanner
+        isOpenManually={isConsentOpen}
+        onCloseManual={() => setIsConsentOpen(false)}
+      />
 
       {/* Extracted Text Preview Modal */}
       <TextPreviewModal

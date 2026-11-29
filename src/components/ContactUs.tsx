@@ -45,15 +45,20 @@ export const ContactUs: React.FC<ContactUsProps> = ({ onNavigate }) => {
               <Mail className="w-5 h-5" />
             </div>
             <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-1">Direct Support</h3>
-            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mb-4">
-              Email our engineering and support desk directly:
+            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mb-2">
+              Email our support desk:
             </p>
             <a
               href="mailto:support@pdftowordfree.org"
-              className="inline-block text-blue-600 dark:text-blue-400 font-semibold text-sm sm:text-base hover:underline break-all"
+              className="block text-blue-600 dark:text-blue-400 font-semibold text-sm hover:underline break-all mb-4"
             >
               support@pdftowordfree.org
             </a>
+            <div className="pt-3 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400 space-y-1">
+              <p><strong>Maintainer:</strong> Merazul Khan</p>
+              <p><strong>Location:</strong> Malda, West Bengal, India</p>
+              <p><strong>Direct:</strong> <a href="mailto:merazul@pdftowordfree.org" className="text-blue-600 dark:text-blue-400 underline">merazul@pdftowordfree.org</a></p>
+            </div>
           </div>
 
           {/* Response Time Card */}

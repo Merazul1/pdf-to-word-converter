@@ -68,11 +68,11 @@ export const LockedPdfPageContent: React.FC = () => {
               Many sensitive business documents — including bank statements, payroll slips, tax forms, and contracts — are distributed with PDF encryption (such as AES-128 or AES-256). When you need to edit these files, traditional web converters require you to send both your confidential file and its private password across the internet to their servers.
             </p>
             <p className="text-slate-600 dark:text-slate-400 leading-relaxed mb-4 text-sm sm:text-base">
-              <strong>PDFtoWordFree.org</strong> executes cryptographic decryption <strong>entirely inside your browser's virtual memory</strong> using Mozilla PDF.js WebAssembly. The password is used once to decrypt the binary stream in RAM, extract text coordinates, and compile an editable Microsoft Word document.
+              <strong>PDFtoWordFree.org</strong> executes cryptographic decryption <strong>entirely inside your browser's local memory</strong> using Mozilla PDF.js. The authorized password you enter is used once in RAM to decrypt the cipher stream, extract text coordinates, and compile an editable Microsoft Word document.
             </p>
             <div className="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900/60 text-xs sm:text-sm text-amber-900 dark:text-amber-300 flex items-start gap-2.5">
               <Key className="w-4 h-4 shrink-0 text-amber-600 mt-0.5" />
-              <span><strong>Legal &amp; Privacy Note:</strong> You should only decrypt documents you own or have authorized access to. Our system strictly respects standard PDF cryptography.</span>
+              <span><strong>Authorized Access Required:</strong> This utility does not crack or brute-force unknown passwords. You must provide the valid password for a document you own or have explicit authorization to decrypt.</span>
             </div>
           </div>
 

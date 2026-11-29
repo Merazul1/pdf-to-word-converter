@@ -324,6 +324,73 @@ export async function convertPdfToDocx(
       });
     }
 
+    // Check if page has zero or minimal extractable text (e.g. Scanned Document or Image-only PDF)
+    const totalExtractedLength = items.reduce((sum, it) => sum + it.text.trim().length, 0);
+    if (totalExtractedLength < 15 && typeof document !== 'undefined') {
+      try {
+        onProgress?.(baseProgress + 2, `Scanned page detected. Running client-side OCR on page ${pageNum}...`);
+
+        // Render page to an offscreen canvas at 2x scale for high OCR character accuracy
+        const ocrScale = 2.0;
+        const ocrViewport = page.getViewport({ scale: ocrScale });
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.floor(ocrViewport.width);
+        canvas.height = Math.floor(ocrViewport.height);
+        const ctx = canvas.getContext('2d');
+
+        if (ctx) {
+          await page.render({
+            canvasContext: ctx,
+            viewport: ocrViewport,
+          }).promise;
+
+          // Dynamically import tesseract.js for zero overhead on native text PDFs
+          const Tesseract = await import('tesseract.js');
+          const ocrResult = await Tesseract.recognize(canvas, 'eng', {
+            logger: (m: any) => {
+              if (m && m.status === 'recognizing text' && typeof m.progress === 'number') {
+                const ocrProg = Math.min(baseProgress + 10, baseProgress + Math.floor(m.progress * 10));
+                onProgress?.(ocrProg, `Extracting text with OCR: ${Math.floor(m.progress * 100)}% (page ${pageNum})...`);
+              }
+            },
+          });
+
+          const ocrData = ocrResult?.data as any;
+          if (ocrData?.lines && ocrData.lines.length > 0) {
+            for (const ocrLine of ocrData.lines) {
+              const lineText = ocrLine.text ? ocrLine.text.trim() : '';
+              if (!lineText) continue;
+
+              const bbox = ocrLine.bbox;
+              const tx = bbox.x0 / ocrScale;
+              const ty = bbox.y0 / ocrScale;
+              const width = (bbox.x1 - bbox.x0) / ocrScale;
+              const height = Math.max(10, (bbox.y1 - bbox.y0) / ocrScale);
+
+              if (tx < minPageX) minPageX = tx;
+              if (tx + width > maxPageX) maxPageX = tx + width;
+              if (ty < minPageY) minPageY = ty;
+              if (ty + height > maxPageY) maxPageY = ty + height;
+
+              items.push({
+                text: lineText,
+                x: tx,
+                y: ty,
+                width,
+                height,
+                fontName: 'Calibri',
+                fontSize: Math.max(10, Math.min(24, Math.round(height * 0.75))),
+                isBold: false,
+                isItalic: false,
+              });
+            }
+          }
+        }
+      } catch (ocrErr) {
+        console.warn(`OCR fallback failed on page ${pageNum}:`, ocrErr);
+      }
+    }
+
     // Group items into horizontal lines
     const lineGroups = groupItemsIntoLines(items, viewport.width);
 
@@ -435,7 +502,7 @@ export async function convertPdfToDocx(
         new Paragraph({
           children: [
             new TextRun({
-              text: 'Converted PDF Document (No extractable text found. Document may be scanned or empty).',
+              text: 'Converted PDF Document (No legible text detected. If this is a low-resolution scan, ensure the original scan is clean and high-contrast).',
               italics: true,
             }),
           ],

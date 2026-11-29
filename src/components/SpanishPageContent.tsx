@@ -55,7 +55,7 @@ export const SpanishPageContent: React.FC = () => {
     },
     {
       q: '¿Están seguros mis documentos confidenciales?',
-      a: 'Absolutamente. Nuestro conversor funciona al 100% en el lado del cliente (en tu propio navegador) mediante WebAssembly y JavaScript. A diferencia de otros sitios web, tus archivos nunca se suben ni se almacenan en servidores externos.',
+      a: 'Absolutamente. Nuestro conversor funciona al 100% en el lado del cliente (en tu propio navegador) mediante JavaScript y Mozilla PDF.js. A diferencia de otros sitios web, tus archivos nunca se suben ni se almacenan en servidores externos.',
     },
     {
       q: '¿Se mantiene el formato original, las tablas y las fuentes?',
@@ -129,7 +129,7 @@ export const SpanishPageContent: React.FC = () => {
               La mayoría de conversores en línea te obligan a subir tus archivos a un servidor remoto desconocido. Esto pone en riesgo contratos legales, nóminas, facturas y datos confidenciales.
             </p>
             <p className="text-slate-700 dark:text-slate-300 leading-relaxed text-sm sm:text-base">
-              En <strong>PDFtoWordFree.org</strong>, todo el procesamiento se ejecuta <strong>en tu propio navegador</strong> gracias a tecnologías modernas de WebAssembly. Tus documentos jamás salen de tu dispositivo, garantizando máxima velocidad y cumplimiento estricto de privacidad.
+              En <strong>PDFtoWordFree.org</strong>, todo el procesamiento se ejecuta <strong>en tu propio navegador</strong> gracias a tecnologías modernas de JavaScript y Canvas. Tus documentos jamás salen de tu dispositivo, garantizando máxima velocidad y cumplimiento estricto de privacidad.
             </p>
           </div>
         </div>

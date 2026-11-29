@@ -25,7 +25,7 @@ export const PrivacyPolicy: React.FC = () => {
             <span>1. Our Zero-Server Document Privacy Guarantee</span>
           </h2>
           <p className="mb-3">
-            At <strong>PDFtoWordFree.org</strong> ("we", "our", or "us"), we prioritize user privacy above all else. Unlike standard online conversion services, our entire conversion pipeline is built on <strong>client-side WebAssembly and JavaScript</strong>.
+            At <strong>PDFtoWordFree.org</strong> ("we", "our", or "us"), we prioritize user privacy above all else. Unlike standard online conversion services, our entire conversion pipeline is built on <strong>client-side JavaScript and HTML5 in-browser APIs</strong>.
           </p>
           <ul className="list-disc list-inside space-y-1.5 text-slate-600 dark:text-slate-400">
             <li><strong>Your files are never uploaded to any remote server.</strong></li>
