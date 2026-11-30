@@ -15,7 +15,7 @@ export const DocxPageContent: React.FC = () => {
             Free Online PDF to DOCX Converter
           </h2>
           <p className="mt-4 text-base text-slate-600 dark:text-slate-400">
-            Convert any PDF into Microsoft Word Office OpenXML (.docx) format with 100% in-browser privacy and perfect layout preservation.
+            Convert any PDF into Microsoft Word Office OpenXML (.docx) format with 100% in-browser privacy and clean layout preservation.
           </p>
         </div>
 

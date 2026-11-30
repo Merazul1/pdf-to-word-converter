@@ -53,7 +53,7 @@ export const LockedPdfPageContent: React.FC = () => {
               Preserves Document Format
             </h3>
             <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
-              Reconstructs original typography, tables, headings, and alignments so your unlocked document looks identical to the original PDF.
+              Reconstructs headings, paragraphs, alignments, and table structure so your unlocked document is clean and ready to edit in Word.
             </p>
           </div>
         </div>

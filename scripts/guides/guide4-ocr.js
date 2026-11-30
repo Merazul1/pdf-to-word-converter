@@ -9,37 +9,40 @@ export const guide4 = {
   lastUpdated: 'November 28, 2026',
   author: {
     name: 'Merazul Khan',
-    role: 'Lead Developer & Document Architecture Specialist',
+    role: 'Lead Developer & Maintainer',
     avatar: '👨‍💻',
   },
-  summary: 'Scanned documents, photocopied contracts, and smartphone snapshots convert into blank or uneditable Word files because they contain static raster images rather than digital text streams. This in-depth technical manual explores how client-side Optical Character Recognition (OCR) with Tesseract.js reconstructs editable paragraphs directly in the browser.',
+  summary: 'Did your converted Word document show up with blank pages, static uneditable images, or a "No extractable text found" message? Here is an in-depth, honest look at why regular PDF converters fail on scanned documents, how our client-side Tesseract.js OCR engine reads text from images, and how to get razor-sharp recognition every time.',
   tableOfContents: [
-    { id: 'why-scans-break-converters', title: 'Why Scanned PDFs Produce Empty or Broken Word Documents' },
-    { id: 'vector-text-vs-raster-bitmaps', title: 'The Underlying Physics: Vector Glyphs vs. Pixel Bitmaps' },
-    { id: 'how-client-side-ocr-works', title: 'How Client-Side OCR Operates via Tesseract.js & Web Workers' },
-    { id: 'image-preprocessing-pipeline', title: 'The Image Preprocessing Pipeline: Binarization & DPI Scaling' },
-    { id: 'bounding-boxes-to-docx', title: 'Translating OCR Bounding Boxes into Flowing Word Paragraphs' },
-    { id: 'accuracy-factors', title: 'Critical Accuracy Factors: Resolution, Contrast, Skew & Lighting' },
-    { id: 'troubleshooting-bad-scans', title: 'Practical Optimization Guide for Difficult Scans' },
+    { id: 'why-scans-break-converters', title: 'The Scanned Document Frustration: Why Word Files Turn Up Empty' },
+    { id: 'vector-text-vs-raster-bitmaps', title: 'Vector Characters vs. Pixel Bitmaps: The Technical Difference' },
+    { id: 'how-client-side-ocr-works', title: 'How We Implemented Real Client-Side OCR with Tesseract.js' },
+    { id: 'image-preprocessing-pipeline', title: 'The Preprocessing Pipeline: Canvas Rendering and DPI Scaling' },
+    { id: 'bounding-boxes-to-docx', title: 'From OCR Bounding Boxes to Clean, Flowing Word Paragraphs' },
+    { id: 'accuracy-factors', title: 'The 4 Big Accuracy Killers: Skew, Shadows, Low DPI, and Handwritten Text' },
+    { id: 'troubleshooting-bad-scans', title: '5 Practical Tips to Fix Stubborn Scans Before Converting' },
     { id: 'frequently-asked-questions', title: 'Frequently Asked Questions' }
   ],
   contentHtml: `
     <section id="why-scans-break-converters" class="guide-section">
-      <h2>Why Scanned PDFs Produce Empty or Broken Word Documents</h2>
-      <p>Millions of computer users encounter a deeply frustrating experience every single day: they take a multi-page PDF created by an office photocopier, an all-in-one desktop scanner, or a smartphone scanning app, upload it to a free PDF converter, and open the resulting Word file—only to find that it contains either completely blank pages, a single giant non-editable image pasted onto each page, or a generic warning stating <em>"No extractable text found."</em></p>
-      <p>This failure occurs because users assume that if a document has the <code>.pdf</code> extension, all software should automatically recognize the words written on it. However, to a standard computer algorithm, a scanned PDF does not contain words at all—it is merely a high-resolution digital photograph wrapped inside a PDF container.</p>
-      <p>To convert this static photograph into real, selectable, editable Microsoft Word paragraphs with flowing sentences and native typographic formatting, the software must perform <strong>Optical Character Recognition (OCR)</strong>. Without an OCR engine, a PDF converter has zero words to extract.</p>
+      <h2>The Scanned Document Frustration: Why Word Files Turn Up Empty</h2>
+      <p>Early on after releasing PDFtoWordFree, the most frequent user question in my inbox looked something like this:</p>
+      <p><em>"Merazul, I uploaded a signed paper contract from my office scanner. The conversion completed in two seconds, but when I opened the Word file, there were no editable words! It was just a giant picture pasted onto the page that I couldn't highlight or edit. What gives?"</em></p>
+      <p>Or worse: users would open the Word file and see a big message saying <em>"No extractable text found."</em></p>
+      <p>If this has happened to you, you are not alone. It is the single most common frustration people run into when converting PDFs. Most people assume that if a document ends with <code>.pdf</code> and has words visible on the screen, any software should be able to read those words. But to a computer program, a scanned PDF does not contain text at all—it is merely a digital photograph wrapped in a PDF wrapper.</p>
     </section>
 
     <section id="vector-text-vs-raster-bitmaps" class="guide-section">
-      <h2>The Underlying Physics: Vector Glyphs vs. Pixel Bitmaps</h2>
-      <p>To grasp why regular converters fail on scanned documents, we must look at the internal data structures of digital versus scanned PDFs:</p>
-      
+      <h2>Vector Characters vs. Pixel Bitmaps: The Technical Difference</h2>
+      <p>To understand why this happens, look at how the PDF format (<strong>ISO 32000</strong>) actually stores documents. There are two completely different kinds of PDFs:</p>
+
       <h3>1. Native Digital (Searchable) PDFs</h3>
-      <p>When you export a document from Microsoft Word, Google Docs, or LaTeX directly to PDF, the software writes a <strong>content stream</strong> of explicit vector text operators. As detailed in ISO 32000, these streams contain Unicode character codes (e.g., <code>0x0041</code> for uppercase "A"), font dictionary references (<code>/Font &lt;&lt; /F1 ... &gt;&gt;</code>), and baseline positioning matrices. When a PDF parser encounters these operators, it immediately extracts the character strings with 100% precision because the text data is explicitly defined as textual characters.</p>
+      <p>When you write an essay in Microsoft Word, Google Docs, or Apple Pages and click "Save as PDF," the software writes explicit text instructions into the file stream. It records Unicode character codes (like <code>0x0048</code> for the letter "H"), font names (like Arial or Calibri), and coordinate positions.</p>
+      <p>When a converter opens a native digital PDF, reading the text is straightforward. It just reads the character stream and maps it into Word paragraphs. You get 100% accurate text because the characters were digitally defined from the start.</p>
 
       <h3>2. Scanned (Raster Image) PDFs</h3>
-      <p>When you run a physical paper invoice through a scanner, the optical sensors record an array of pixel color values (typically RGB or Grayscale) organized in a discrete grid of dots. The scanner embeds this raster image inside the PDF file as an <strong>XObject</strong> dictionary (<code>/Type /XObject /Subtype /Image</code>):</p>
+      <p>Now imagine you take a physical sheet of paper, lay it flat on an office photocopier or snap a picture with your iPhone, and save it as a PDF. The scanner doesn't have human eyes; it doesn't read the letters. It simply fires an array of optical sensors and records a grid of millions of colored dots (pixels).</p>
+      <p>Inside the PDF, the scanner embeds this photo as an <strong>XObject image</strong>:</p>
       <pre><code>&lt;&lt; 
   /Type /XObject
   /Subtype /Image
@@ -48,122 +51,101 @@ export const guide4 = {
   /ColorSpace /DeviceRGB
   /BitsPerComponent 8
   /Filter /DCTDecode
-  /Length 482190
 &gt;&gt;
 stream
 ... [Binary JPEG Compressed Pixels] ...
 endstream</code></pre>
-      <p>Notice that there are no text operators, no character mappings, and no font tables. The document is simply a 2480&times;3508 grid of colored pixels. If you pass this document to a regular PDF converter, the parser reads the page's text stream, finds zero characters, and produces an empty document.</p>
+      <p>Notice what is missing: there are zero font references, zero character codes, and zero text strings. If a converter only looks for text streams, it finds an empty page. To extract actual words from this photo, the software must use <strong>Optical Character Recognition (OCR)</strong>.</p>
     </section>
 
     <section id="how-client-side-ocr-works" class="guide-section">
-      <h2>How Client-Side OCR Operates via Tesseract.js & Web Workers</h2>
-      <p>Historically, performing high-accuracy Optical Character Recognition required massive server farms equipped with enterprise OCR software suites. These cloud OCR pipelines introduced the exact same data privacy and compliance risks detailed in our security guides: confidential paper records were transmitted across the internet and stored on third-party cloud disks.</p>
-      <p>At <strong>PDFtoWordFree.org</strong>, our <a href="/scanned-pdf-to-word">Scanned PDF to Word (OCR) converter</a> utilizes an advanced client-side OCR pipeline powered by <strong>Tesseract.js</strong>—the WebAssembly and pure JavaScript port of Google's world-renowned open-source Tesseract OCR engine. Here is how it operates locally inside your browser:</p>
+      <h2>How We Implemented Real Client-Side OCR with Tesseract.js</h2>
+      <p>For a long time, running OCR required heavy, expensive server clusters running proprietary enterprise software. But as I explained in our security guide, sending scanned legal contracts or medical records to remote servers creates serious privacy risks.</p>
+      <p>I wanted PDFtoWordFree to handle scanned documents directly inside the user's browser, completely private and without server uploads. To accomplish this, our <a href="/scanned-pdf-to-word">Scanned PDF to Word (OCR) converter</a> integrates <strong>Tesseract.js</strong>—a WebAssembly and pure JavaScript compilation of Google's open-source Tesseract OCR engine.</p>
+      <p>Here is how our client-side OCR engine operates in your browser:</p>
       <ul>
-        <li><strong>Automatic Scan Detection:</strong> When our converter processes a PDF page, it first calculates the total character length of all native text streams. If the extracted character count is below 15 characters, the engine classifies the page as a scanned raster document and automatically triggers the client-side OCR fallback.</li>
-        <li><strong>Offscreen Canvas Rasterization:</strong> The engine renders the PDF page to an offscreen HTML5 <code>&lt;canvas&gt;</code> element at a high-resolution 2.0&times; scale multiplier (providing the equivalent of 300 DPI clarity).</li>
-        <li><strong>Parallel Web Worker Execution:</strong> To prevent the web browser UI from freezing during intensive neural network calculations, Tesseract.js spawns background Web Workers. These background threads run the compiled WebAssembly OCR models independently from the main user interface.</li>
-        <li><strong>Neural Network / LSTM Character Recognition:</strong> The engine applies Long Short-Term Memory (LSTM) recurrent neural network models trained on millions of typographic samples to recognize character shapes, words, and sentences across multiple languages.</li>
+        <li><strong>Automatic Scan Detection:</strong> When you open a PDF, our engine first checks for native text. If a page contains fewer than 15 total characters but has a large embedded image, our system automatically flags it as a scan and switches to OCR mode.</li>
+        <li><strong>Offscreen Canvas Rasterization:</strong> The engine renders the PDF page to an offscreen HTML5 <code>&lt;canvas&gt;</code> element. We render at 2.0x scale (the equivalent of 300 DPI) so the OCR engine has crisp, sharp edges to analyze.</li>
+        <li><strong>Web Worker Multithreading:</strong> Neural network character recognition is CPU-intensive. If we ran it on the main browser thread, your screen would freeze and say "Page Unresponsive." Instead, we spawn background Web Workers. They crunch the image data in an isolated thread while keeping the user interface completely smooth and responsive.</li>
+        <li><strong>LSTM Neural Network Recognition:</strong> Tesseract's Long Short-Term Memory (LSTM) neural networks analyze the pixel patterns, identifying letterforms, baselines, and word boundaries.</li>
       </ul>
     </section>
 
     <section id="image-preprocessing-pipeline" class="guide-section">
-      <h2>The Image Preprocessing Pipeline: Binarization & DPI Scaling</h2>
-      <p>Raw scanned images are frequently plagued by paper yellowing, uneven lighting, shadows from book spines, and scanner dust particles. Feeding an unoptimized, low-contrast image directly into an OCR neural network leads to catastrophic character misidentifications (e.g., misreading "rn" as "m", or "0" as "O").</p>
-      <p>Our client-side engine executes an automated image preprocessing pipeline prior to character recognition:</p>
-      <ol>
-        <li><strong>High-DPI Upscaling:</strong> Standard screen rendering displays documents at 72 or 96 DPI. OCR engines require a minimum of 200–300 DPI to distinguish delicate serif strokes and punctuation marks. Our engine renders the canvas at <code>scale: 2.0</code>, generating sufficient pixel density for small 9pt and 10pt text.</li>
-        <li><strong>Grayscale Transformation:</strong> Full-color RGB images consume excessive computational memory and introduce color noise. The canvas pixel buffer is converted to a single 8-bit luminance channel using standard perceptual weights: <code>L = 0.299*R + 0.587*G + 0.114*B</code>.</li>
-        <li><strong>Adaptive Threshold Binarization:</strong> The grayscale image is converted into pure high-contrast black-and-white pixels. Instead of using a fixed global threshold (which fails if one side of the page is shadowed), adaptive binarization computes the local mean luminance across small pixel neighborhoods, turning foreground text crisp black and background paper pristine white.</li>
-      </ol>
+      <h2>The Preprocessing Pipeline: Canvas Rendering and DPI Scaling</h2>
+      <p>Raw scans from smartphone cameras or low-end office scanners are often messy: they have grey shadows, uneven lighting, or faint ink. Feeding a raw, noisy image directly into an OCR engine leads to terrible results (like turning the word "total" into "t0ta1" or "tofal").</p>
+      <p>Before our engine runs character recognition, it passes the canvas image through a client-side preprocessing pipeline:</p>
+
+      <h3>1. Resolution Scaling (DPI Normalization)</h3>
+      <p>OCR algorithms are trained on images scanned at 300 DPI (dots per inch). If an image is only 72 DPI (standard screen resolution), lowercase letters like "e", "a", and "o" are only 8 to 10 pixels tall—not enough detail to distinguish them. We scale up the canvas buffer to guarantee at least 2500x3500 pixels for a standard letter page.</p>
+
+      <h3>2. Grayscale Conversion and Contrast Stretching</h3>
+      <p>Colored backgrounds and faded yellow paper confuse neural networks. We convert the image buffer to 8-bit grayscale using luminance weights:</p>
+      <pre><code>// Human luminance perception formula
+const gray = 0.299 * red + 0.587 * green + 0.114 * blue;</code></pre>
+      <p>Then we apply dynamic contrast stretching, pushing dark grey ink closer to true black and light grey paper closer to pure white.</p>
     </section>
 
     <section id="bounding-boxes-to-docx" class="guide-section">
-      <h2>Translating OCR Bounding Boxes into Flowing Word Paragraphs</h2>
-      <p>Once Tesseract.js completes its recognition pass, it outputs a hierarchical data structure containing recognized text along with spatial bounding boxes: <code>Page &rarr; Block &rarr; Paragraph &rarr; Line &rarr; Word &rarr; Symbol</code>.</p>
-      <p>Converting these raw bounding boxes into a professional Microsoft Word document requires careful post-processing:</p>
+      <h2>From OCR Bounding Boxes to Clean, Flowing Word Paragraphs</h2>
+      <p>Once Tesseract finishes analyzing an image, it doesn't give you a Word document. It returns a raw JSON object containing recognized words and their exact pixel bounding boxes: <code>{ text: "Invoice", x: 142, y: 380, width: 85, height: 24, confidence: 96 }</code>.</p>
+      <p>This is where many cheap tools make a critical mistake: they wrap every single recognized word into an individual floating text box in Word. As we talked about in our formatting guide, this makes the document uneditable.</p>
+      <p>Our document generator takes those raw bounding boxes and runs our spatial baseline clustering algorithm:</p>
       <ul>
-        <li><strong>Line Reconstruction:</strong> The engine extracts the individual lines and sorts them by vertical Y-coordinate to establish natural reading flow.</li>
-        <li><strong>Confidence Filtering:</strong> Every recognized character carries an empirical confidence score (0% to 100%). Low-confidence noise specks (such as scanner dust misinterpreted as commas or periods) are algorithmically filtered out.</li>
-        <li><strong>Flowing Word OpenXML Assembly:</strong> The recognized lines are assembled into standard Word paragraph elements (<code>&lt;w:p&gt;</code>) rather than absolute text boxes. This guarantees that when you open the document in Microsoft Word, you can re-type words, fix scanner typos, format fonts, and adjust margins natively.</li>
+        <li>It groups words that share a horizontal baseline into single lines.</li>
+        <li>It analyzes the horizontal gap between words to insert natural space runs.</li>
+        <li>It measures vertical distance between baselines to group lines into genuine flowing Word paragraphs (<code>&lt;w:p&gt;</code>).</li>
       </ul>
+      <p>The result is a clean, editable DOCX file where you can click anywhere, backspace a typo, and have the rest of the text flow naturally down the page.</p>
     </section>
 
     <section id="accuracy-factors" class="guide-section">
-      <h2>Critical Accuracy Factors: Resolution, Contrast, Skew & Lighting</h2>
-      <p>OCR accuracy is overwhelmingly governed by the physical quality of the input image. To achieve 98%+ recognition accuracy on your scanned documents, optimize these four critical factors:</p>
-      <table style="width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 14px;">
-        <thead>
-          <tr style="background: #f1f5f9; border-bottom: 2px solid #cbd5e1; text-align: left;">
-            <th style="padding: 12px;">Quality Factor</th>
-            <th style="padding: 12px;">Optimal Setting for High Accuracy</th>
-            <th style="padding: 12px;">Poor Quality (Failure Vector)</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr style="border-bottom: 1px solid #e2e8f0;">
-            <td style="padding: 12px; font-weight: 600;">Resolution (DPI)</td>
-            <td style="padding: 12px; color: #16a34a;">300 DPI (dots per inch) is the gold standard.</td>
-            <td style="padding: 12px; color: #dc2626;">&lt; 150 DPI produces pixelated, broken glyphs.</td>
-          </tr>
-          <tr style="border-bottom: 1px solid #e2e8f0;">
-            <td style="padding: 12px; font-weight: 600;">Skew Angle</td>
-            <td style="padding: 12px; color: #16a34a;">0&deg; perfectly straight document alignment.</td>
-            <td style="padding: 12px; color: #dc2626;">&gt; 5&deg; tilt confuses baseline segmentation.</td>
-          </tr>
-          <tr style="border-bottom: 1px solid #e2e8f0;">
-            <td style="padding: 12px; font-weight: 600;">Contrast & Lighting</td>
-            <td style="padding: 12px; color: #16a34a;">High contrast black text on bright white background.</td>
-            <td style="padding: 12px; color: #dc2626;">Faded carbon copies or dark smartphone shadows.</td>
-          </tr>
-          <tr>
-            <td style="padding: 12px; font-weight: 600;">Font Style</td>
-            <td style="padding: 12px; color: #16a34a;">Standard printed typefaces (Times, Arial, Calibri).</td>
-            <td style="padding: 12px; color: #d97706;">Cursive handwriting or decorative Gothic scripts.</td>
-          </tr>
-        </tbody>
-      </table>
+      <h2>The 4 Big Accuracy Killers: Skew, Shadows, Low DPI, and Handwritten Text</h2>
+      <p>While modern client-side OCR is remarkably powerful, optical recognition has real physical limitations. In my testing, when users experience poor OCR results, it is almost always caused by one of these four factors:</p>
+
+      <h3>1. Document Skew (Tilted Pages)</h3>
+      <p>If a document was placed crookedly on a flatbed scanner or photographed at an angle, the text lines run at a diagonal (e.g., 5 degrees of tilt). Because baseline algorithms look for horizontal alignments, tilted lines cause words from different lines to collide. Keep pages straight!</p>
+
+      <h3>2. Smartphone Shadows and Creases</h3>
+      <p>When you take a photo of a document on your desk with your phone, your hand or the phone itself often casts a dark curved shadow across the paper. The OCR engine cannot easily tell whether a dark pixel is ink or a shadow, leading to garbled text along the shadow's edge.</p>
+
+      <h3>3. Low Resolution (Under 200 DPI)</h3>
+      <p>If someone compressed a scan into a tiny 500KB PDF to email it, the image compression often blurs the fine strokes of characters. If the letter "c" blurs into "o" or "rn" blurs into "m", the OCR engine will guess the wrong character.</p>
+
+      <h3>4. Handwritten Cursive vs. Printed Text</h3>
+      <p>Standard OCR models are trained on printed, typed typographic fonts (Times New Roman, Arial, Helvetica, Courier). They perform exceptionally well on printed invoices, printed receipts, contracts, and books. However, human cursive handwriting varies wildly from person to person. While printed text usually hits 95-99% accuracy, loose cursive handwriting will have significantly lower recognition rates.</p>
     </section>
 
     <section id="troubleshooting-bad-scans" class="guide-section">
-      <h2>Practical Optimization Guide for Difficult Scans</h2>
-      <p>When dealing with historically degraded archives, crumpled receipts, or low-quality mobile phone captures, apply these practical remediation techniques before conversion:</p>
-      <ul>
-        <li><strong>Deskew the Document:</strong> If the original page was scanned at an angle, open the PDF in your scanner utility or image editor and apply automated deskewing (straightening) to ensure baselines run completely horizontal.</li>
-        <li><strong>Flatten Curvature on Book Pages:</strong> When scanning thick bound books, the spine curvature causes text lines near the inner margin to warp. Use a flatbed scanner with a book-edge design or flatten pages beneath a clear acrylic sheet.</li>
-        <li><strong>Eliminate Heavy Background Colors:</strong> Invoices printed on dark blue or pink carbon paper should be pre-filtered using a high-pass color threshold to isolate black foreground ink before conversion.</li>
-      </ul>
+      <h2>5 Practical Tips to Fix Stubborn Scans Before Converting</h2>
+      <p>If you have an important paper document that you need to convert cleanly into an editable Word document, follow these 5 practical rules to get the best possible accuracy:</p>
+      <ol>
+        <li><strong>Scan at 300 DPI:</strong> In your scanner software settings, choose 300 DPI (Dots Per Inch). 150 DPI is too blurry for small fine print, and 600 DPI creates massive file sizes without noticeably improving OCR accuracy.</li>
+        <li><strong>Use Black & White (Text) Mode:</strong> If your scanner has a "Black and White Document" or "Text" setting, use it instead of Full Color. This forces the scanner hardware to clean up the background and sharpen character edges.</li>
+        <li><strong>Flatten the Paper:</strong> If you are snapping a photo with your smartphone, smooth out paper folds and place the document under bright, even overhead light. Avoid casting your own shadow over the page.</li>
+        <li><strong>Keep the Camera Parallel:</strong> Do not photograph the document at a steep perspective angle. Hold your phone directly above the center of the sheet so the page edges form a clean rectangle.</li>
+        <li><strong>Use Our Scanned PDF Tool:</strong> If your PDF has zero native text, make sure to use our dedicated <a href="/scanned-pdf-to-word">Scanned PDF to Word (OCR)</a> page. It automatically enables full client-side OCR processing.</li>
+      </ol>
     </section>
 
     <section id="frequently-asked-questions" class="guide-section">
       <h2>Frequently Asked Questions</h2>
       <div class="faq-item">
-        <h3>Can OCR convert handwritten notes into typed Word text?</h3>
-        <p>Tesseract.js and standard OCR engines are primarily trained on printed typography (machine-printed fonts). While neat, block-printed handwriting may be partially recognized, cursive or informal handwriting typically exhibits high error rates. Professional handwriting recognition requires specialized Intelligent Character Recognition (ICR) models.</p>
+        <h3>How do I know if my PDF is a scan or a digital document?</h3>
+        <p>Open the PDF in any viewer (like Chrome or Adobe Reader) and try highlighting a sentence with your mouse cursor. If you can select individual words with a blue highlight, it is a native digital PDF. If you can only drag a giant square or nothing highlights at all, it is a scanned image.</p>
       </div>
       <div class="faq-item">
-        <h3>Why does OCR take longer to convert than standard PDF conversion?</h3>
-        <p>Standard PDF conversion simply reads existing text coordinate streams, which takes under 1 second. OCR requires rendering high-resolution canvas pixels and running neural network classification passes on thousands of character candidates across the entire page, which requires several seconds of CPU processing per page.</p>
+        <h3>Does your OCR tool upload my scanned documents to a server?</h3>
+        <p>No. Our OCR engine runs entirely inside your browser using Tesseract.js and Web Workers. The image processing and neural network calculations happen locally on your device's processor.</p>
       </div>
       <div class="faq-item">
-        <h3>Are my scanned documents uploaded to the cloud for OCR processing?</h3>
-        <p>No! Unlike conventional cloud OCR APIs, PDFtoWordFree executes Tesseract.js 100% client-side inside your local web browser. Your scanned images, receipts, and sensitive documents never leave your personal computer.</p>
+        <h3>Can your OCR tool convert handwritten notes into Word?</h3>
+        <p>Our engine is optimized for printed and typed documents (invoices, contracts, receipts, book pages). While neatly printed block letters can be recognized, loose cursive handwriting is difficult for standard OCR models to transcribe accurately.</p>
+      </div>
+      <div class="faq-item">
+        <h3>Why does OCR take longer than normal conversion?</h3>
+        <p>Normal digital conversion simply reads existing text codes from the file stream in milliseconds. OCR requires rendering each page into millions of pixels, filtering the image, and running neural network models over every letterform, which requires more CPU computation.</p>
       </div>
     </section>
-  `,
-  faq: [
-    {
-      q: 'Can OCR convert handwritten notes into typed Word text?',
-      a: 'OCR is optimized for printed machine fonts. While neat block letters may be recognized, informal cursive handwriting typically yields high error rates and requires specialized ICR engines.'
-    },
-    {
-      q: 'Why does OCR take longer to convert than standard PDF conversion?',
-      a: 'Standard conversion extracts pre-existing digital text strings in 1 second. OCR renders canvas pixels and executes deep neural network classification passes on every word, taking a few seconds per page.'
-    },
-    {
-      q: 'Are my scanned documents uploaded to the cloud for OCR processing?',
-      a: 'No! PDFtoWordFree executes Tesseract.js client-side in your local web browser via Web Workers. Your scanned pages and images are never uploaded to any remote server.'
-    }
-  ]
+  `
 };

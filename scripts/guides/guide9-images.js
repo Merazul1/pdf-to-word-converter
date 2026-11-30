@@ -9,133 +9,113 @@ export const guide9 = {
   lastUpdated: 'November 28, 2026',
   author: {
     name: 'Merazul Khan',
-    role: 'Lead Developer & Document Architecture Specialist',
+    role: 'Lead Developer & Maintainer',
     avatar: '👨‍💻',
   },
-  summary: 'Converting media-rich PDFs containing photographic figures, company logos, vector charts, and scientific diagrams to Word DOCX requires advanced graphics extraction. This comprehensive technical guide explains PDF image filters, OpenXML DrawingML packaging, EMU aspect ratio preservation, and file size optimization.',
+  summary: 'Nothing looks worse in a converted Word document than a company logo squished like a pancake, a blurry chart, or a diagram floating right on top of your text. Here is an inside developer look at how PDF images work, how OpenXML DrawingML packages media, and how EMU math keeps every picture perfectly proportioned.',
   tableOfContents: [
-    { id: 'graphics-in-pdf-architecture', title: 'How Graphics Are Stored Inside PDF Files: Raster XObjects vs. Vector Paths' },
-    { id: 'pdf-image-compression-filters', title: 'PDF Image Compression Filters: DCTDecode, FlateDecode & JPXDecode' },
-    { id: 'drawingml-openxml-packaging', title: 'Packaging Media into OpenXML: The word/media/ Directory and DrawingML' },
-    { id: 'aspect-ratio-emu-calculations', title: 'Preserving Aspect Ratios: EMU Calculations & Dimensional Integrity' },
-    { id: 'inline-vs-floating-anchors', title: 'Text Wrapping Architecture: Inline Shapes vs. Floating Anchors' },
-    { id: 'file-size-optimization', title: 'Image Resolution & File Size Management: Balancing Sharpness and Weight' },
-    { id: 'troubleshooting-graphics', title: 'Troubleshooting Common Graphics Anomalies: Distortions, Inverted Colors & Masks' },
+    { id: 'the-image-frustration', title: 'The Problem: Why Images and Charts Get Distorted in Word' },
+    { id: 'graphics-in-pdf-architecture', title: 'Raster XObjects vs. Vector Paths: Two Very Different Beasts' },
+    { id: 'pdf-image-compression-filters', title: 'Decompressing Image Streams: JPEG, PNG, and FlateDecode' },
+    { id: 'drawingml-openxml-packaging', title: 'How Word Stores Pictures: DrawingML and the word/media/ Folder' },
+    { id: 'aspect-ratio-emu-calculations', title: 'The Magic of EMUs: Why Word Measures Images in 914,400ths of an Inch' },
+    { id: 'inline-vs-floating-anchors', title: 'Inline Shapes vs. Floating Pictures: Keeping Text Flowing' },
+    { id: 'practical-graphics-tips', title: '5 Practical Tips to Keep Document Graphics Razor Sharp' },
     { id: 'frequently-asked-questions', title: 'Frequently Asked Questions' }
   ],
   contentHtml: `
-    <section id="graphics-in-pdf-architecture" class="guide-section">
-      <h2>How Graphics Are Stored Inside PDF Files: Raster XObjects vs. Vector Paths</h2>
-      <p>Modern business documents, academic research papers, corporate brochures, and product manuals are rarely composed of plain text alone. They feature intricate visual elements: high-resolution photographic illustrations, company brand logos, technical infographics, financial bar charts, and scientific diagrams. When converting these media-rich documents into Microsoft Word (.docx), retaining visual fidelity while keeping the document editable is an immense technical challenge.</p>
-      <p>Under the <strong>ISO 32000-1</strong> specification, graphics in a PDF file exist in two fundamentally disparate forms:</p>
-      
-      <h3>1. Raster Images (Image XObjects)</h3>
-      <p>Raster images represent rectangular pixel grids (such as photographs or scanned paper pages). In a PDF, raster images are encapsulated as <strong>Image XObjects</strong> (External Objects) referenced inside the page's resource dictionary (<code>/Resources &lt;&lt; /XObject &lt;&lt; /Im1 12 0 R &gt;&gt; &gt;&gt;</code>). The image is placed on the page using the <code>Do</code> (Execute Object) operator, which scales and maps the pixel bitmap to the active coordinate transformation matrix (CTM).</p>
+    <section id="the-image-frustration" class="guide-section">
+      <h2>The Problem: Why Images and Charts Get Distorted in Word</h2>
+      <p>Have you ever converted a presentation, research paper, or product brochure from PDF to Word, opened it up, and felt your heart sink?</p>
+      <p>Your high-resolution company logo is squished horizontally like a pancake. An intricate sales chart is so blurry and pixelated that you can't read the axis labels. And worst of all, a product photo has attached itself as a floating object directly on top of your second paragraph, completely hiding your text.</p>
+      <p>Handling images during document conversion seems simple on paper: <em>"Just take the picture from the PDF and put it in Word, right?"</em></p>
+      <p>Under the hood, it is anything but simple. The PDF format and Microsoft Word handle media through completely different architectures. When I was building <strong>PDFtoWordFree.org</strong>, getting images to extract cleanly without stretching, bloat, or layout collisions was one of the most rewarding problems to solve.</p>
+    </section>
 
-      <h3>2. Vector Graphics & Path Operators</h3>
-      <p>Vector graphics represent mathematical line drawings, geometric shapes, flowcharts, and plot diagrams. Rather than storing pixels, vector elements are composed of procedural PostScript path construction operators:</p>
-      <ul>
-        <li><code>m</code> (moveto) and <code>l</code> (lineto): Define straight line segments.</li>
-        <li><code>c</code> (curveto): Generates cubic B&eacute;zier curves for smooth arcs.</li>
-        <li><code>re</code>: Constructs rectangular shapes.</li>
-        <li><code>f</code> or <code>f*</code>: Fills the enclosed path with a solid color or gradient using non-zero winding or even-odd rules.</li>
-        <li><code>s</code>: Strokes the outline of the path with a defined line width and stroke color.</li>
-      </ul>
-      <p>Understanding whether a graphic element is a raster pixel bitmap or a mathematical vector path determines how it must be extracted and embedded into Microsoft Word OpenXML.</p>
+    <section id="graphics-in-pdf-architecture" class="guide-section">
+      <h2>Raster XObjects vs. Vector Paths: Two Very Different Beasts</h2>
+      <p>Under the international PDF standard (<strong>ISO 32000</strong>), visual elements fall into two completely separate categories:</p>
+
+      <h3>1. Raster Images (Image XObjects)</h3>
+      <p>These are grid-based pixel images—photographs, scanned screenshots, and rendered graphics. In a PDF, these are stored in an <strong>XObject dictionary</strong> (External Object). The PDF doesn't store them directly on the page; it keeps the raw image bytes in a separate stream and places them on the page using a transformation matrix that defines scale, rotation, and position.</p>
+
+      <h3>2. Vector Drawings (Lines and Shapes)</h3>
+      <p>These are geometric illustrations like bar graphs, flowcharts, arrows, and icons. Instead of pixels, they are drawn using mathematical PostScript instructions: <code>m</code> (moveto), <code>l</code> (lineto), and <code>c</code> (curveto for bezier arcs). If a converter doesn't know how to handle vector graphics, it either deletes them completely or takes an ugly low-res snapshot of them.</p>
     </section>
 
     <section id="pdf-image-compression-filters" class="guide-section">
-      <h2>PDF Image Compression Filters: DCTDecode, FlateDecode & JPXDecode</h2>
-      <p>Inside the PDF byte stream, image payloads are compressed using specialized binary filters to reduce file size. When an extraction engine parses an Image XObject, it must inspect the <code>/Filter</code> dictionary attribute to select the correct decompression codec:</p>
+      <h2>Decompressing Image Streams: JPEG, PNG, and FlateDecode</h2>
+      <p>Inside a PDF, images are compressed using different binary filters to keep the document size manageable:</p>
       <ul>
-        <li><strong>/DCTDecode (Discrete Cosine Transform):</strong> Standard JPEG lossy compression. Used for photographic images. The binary byte stream corresponds directly to a valid JPEG file structure (commencing with hexadecimal marker <code>0xFFD8</code> and terminating with <code>0xFFD9</code>).</li>
-        <li><strong>/FlateDecode (ZLIB/Deflate):</strong> Lossless compression standard used for PNG-style graphics, screenshots, diagrams, and corporate logos with flat color fills. The decompressed bytes contain raw uncompressed pixel channels (RGB, Grayscale, or CMYK).</li>
-        <li><strong>/JPXDecode:</strong> JPEG 2000 wavelet-based compression. Delivers superior compression efficiency for medical scans and archival documents.</li>
-        <li><strong>/CCITTFaxDecode:</strong> Group 3 or Group 4 1-bit monochrome fax compression. Commonly found in older desktop scanner outputs and black-and-white legal depositions.</li>
+        <li><strong>/DCTDecode:</strong> This is standard JPEG compression. If a photographer inserted a camera shot into a PDF, the raw stream is a valid JPEG file starting with the byte marker <code>0xFFD8</code>. We extract these bytes directly into a clean <code>.jpeg</code> file without re-compressing them, avoiding quality loss.</li>
+        <li><strong>/FlateDecode:</strong> This uses ZLIB Deflate compression, commonly used for screenshots, diagrams, and logos with crisp lines and flat colors. We decompress the raw pixel channels (RGB or RGBA) in browser memory and pack them into a lossless <code>.png</code> file.</li>
+        <li><strong>/JPXDecode:</strong> Modern JPEG 2000 compression used for high-end technical publications and archival scans.</li>
       </ul>
-      <p><strong>PDFtoWordFree.org</strong> decompresses these proprietary binary streams in browser memory, normalizing them into universal PNG or JPEG formats compatible with all versions of Microsoft Word.</p>
+      <p>By extracting images in their native formats without lossy re-encoding, our engine preserves 100% of the original photo clarity.</p>
+
+      <h3>What About Transparent Logos and Soft Masks (/SMask)?</h3>
+      <p>One sneaky bug that trips up basic PDF image extractors is transparency. In a PDF, a PNG logo with a transparent background isn't stored as a single RGBA file. Instead, the PDF splits it into two separate streams: an RGB color image and a separate grayscale <strong>Soft Mask</strong> (<code>/SMask</code>) that defines which pixels are transparent. If a converter ignores the <code>/SMask</code> stream, your transparent company logo shows up in Word with an ugly solid black rectangle behind it! Our browser extractor merges the RGB stream and the Soft Mask stream back into a true 32-bit RGBA PNG before packing it into Word.</p>
     </section>
 
     <section id="drawingml-openxml-packaging" class="guide-section">
-      <h2>Packaging Media into OpenXML: The word/media/ Directory and DrawingML</h2>
-      <p>Microsoft Word OpenXML (.docx) is physically structured as a compressed ZIP container following the <strong>Open Packaging Conventions (OPC)</strong>. Unlike HTML (where images are referenced as external URLs), a Word document embeds all graphics directly within the file container:</p>
+      <h2>How Word Stores Pictures: DrawingML and the word/media/ Folder</h2>
+      <p>Microsoft Word documents (<strong>.docx</strong>) are actually ZIP archives containing structured folders and XML files. When an image is added to a Word document, it doesn't get pasted directly inside the text file. Word uses an architecture called <strong>DrawingML</strong>:</p>
       <ol>
-        <li><strong>Physical Storage:</strong> Extracted images are written into the <code>word/media/</code> directory of the ZIP package (e.g., <code>image1.png</code>, <code>image2.jpeg</code>).</li>
-        <li><strong>Relationship Mapping:</strong> An entry is added to <code>word/_rels/document.xml.rels</code> establishing a unique relationship identifier (<code>rId</code>):
-          <pre><code>&lt;Relationship Id="rId5" 
-  Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" 
-  Target="media/image1.png"/&gt;</code></pre>
-        </li>
-        <li><strong>DrawingML Tagging:</strong> Inside <code>word/document.xml</code>, the image is rendered using <strong>DrawingML</strong> markup within a <code>&lt;w:drawing&gt;</code> container, referencing the relationship identifier <code>rId5</code> via the <code>&lt;a:blip r:embed="rId5"/&gt;</code> element.</li>
+        <li><strong>Physical Media Storage:</strong> The image binary (e.g., <code>image1.png</code>) is saved inside a dedicated folder in the ZIP archive: <code>word/media/image1.png</code>.</li>
+        <li><strong>Relationship Mapping:</strong> A relationship file (<code>word/_rels/document.xml.rels</code>) assigns that file a unique relationship ID (e.g., <code>rId7</code>).</li>
+        <li><strong>DrawingML XML Reference:</strong> Inside <code>word/document.xml</code>, where the picture belongs in the text, Word places a <code>&lt;w:drawing&gt;</code> block referencing <code>rId7</code>.</li>
       </ol>
+      <p>When you use PDFtoWordFree, our client-side ZIP engine assembles this exact three-part OpenXML structure entirely in browser RAM, ensuring that Microsoft Word on Windows, Mac, iPad, and mobile recognizes every image instantly.</p>
     </section>
 
     <section id="aspect-ratio-emu-calculations" class="guide-section">
-      <h2>Preserving Aspect Ratios: EMU Calculations & Dimensional Integrity</h2>
-      <p>A frequent defect in substandard conversion tools is image distortion: circular company logos turn into squished ovals, portrait photos become stretched horizontally, and diagrams blur. This occurs due to mathematical errors in calculating <strong>English Metric Units (EMUs)</strong>.</p>
-      <p>Microsoft Word OpenXML does not measure image dimensions in pixels, points, or millimeters. Instead, it uses EMUs to ensure floating-point precision without rounding drift across different screen and print resolutions:</p>
-      <pre><code>1 inch = 72 points = 25.4 millimeters = 914,400 EMUs
-1 typographic point = 12,700 EMUs
-1 pixel at 96 DPI = 9,525 EMUs</code></pre>
-      <p>In DrawingML, image dimensions are explicitly declared inside the <code>&lt;wp:extent cx="..." cy="..."/&gt;</code> element. For example, an image designed to display at 4 inches wide by 3 inches tall must have its extent attributes calculated with absolute precision:</p>
-      <pre><code>cx = 4 * 914,400 = 3,657,600 EMUs
-cy = 3 * 914,400 = 2,743,200 EMUs</code></pre>
-      <p>Our engine calculates the original aspect ratio directly from the PDF transformation matrix, guaranteeing that diagrams and photos maintain their proportions when opened in Word.</p>
+      <h2>The Magic of EMUs: Why Word Measures Images in 914,400ths of an Inch</h2>
+      <p>Here is an engineering detail that blows people's minds: <strong>why do Word images ever get stretched?</strong></p>
+      <p>In Microsoft Word OpenXML, image widths and heights are not measured in pixels, points, or millimeters. They are measured in <strong>English Metric Units (EMUs)</strong>. There are exactly <strong>914,400 EMUs in one inch</strong> (and 360,000 EMUs in one centimeter).</p>
+      <p>Why did Microsoft invent EMUs? Because 914,400 is an ingenious mathematical constant that divides evenly by both standard English units (72 points/inch, 1/1440 twips) and metric units (millimeters and centimeters). It completely eliminates floating-point rounding errors when documents are shared across international software.</p>
+      <p>When cheap conversion scripts convert an image, they often divide pixels by an arbitrary scale factor. If they calculate 400 pixels as 3 inches instead of 3.125 inches, the aspect ratio is thrown off, and your picture looks stretched or squashed. Our engine calculates exact aspect ratios down to the single EMU, ensuring that your company logo and charts maintain their exact original proportions.</p>
     </section>
 
     <section id="inline-vs-floating-anchors" class="guide-section">
-      <h2>Text Wrapping Architecture: Inline Shapes vs. Floating Anchors</h2>
-      <p>OpenXML supports two primary methods for placing graphics relative to body text:</p>
+      <h2>Inline Shapes vs. Floating Pictures: Keeping Text Flowing</h2>
+      <p>In Microsoft Word, there are two ways an image can sit on a page:</p>
       <ul>
-        <li><strong>Inline Drawings (<code>&lt;wp:inline&gt;</code>):</strong> The image is treated as a single glyph character within a paragraph. It flows naturally with surrounding text: if you add three paragraphs above it, the image shifts down cleanly. Inline placement is the most robust, predictable format for charts, figures, and technical diagrams.</li>
-        <li><strong>Floating Anchored Drawings (<code>&lt;wp:anchor&gt;</code>):</strong> The image is anchored to a paragraph but positioned at absolute coordinates on the page, with text wrapping around it (e.g., square wrap, tight wrap, behind text, or in front of text).</li>
+        <li><strong>Inline Shapes (<code>&lt;wp:inline&gt;</code>):</strong> The image is treated like a large character within a paragraph. When you type text above it, the image shifts down naturally. It cannot accidentally cover up text or jump behind a table.</li>
+        <li><strong>Floating Anchored Shapes (<code>&lt;wp:anchor&gt;</code>):</strong> The image is anchored to an absolute coordinate on the page with text-wrap settings (Square, Tight, Behind Text, In Front of Text).</li>
       </ul>
-      <p>Naive converters frequently wrap all images in floating anchors, causing figures to overlap body text or drift to the wrong page during editing. Our engine defaults to semantic inline drawings for standalone figures, preserving clean document flow.</p>
+      <p>In PDFtoWordFree, we default to <strong>inline pictures</strong> for charts, illustrations, and figures. This guarantees that when you edit sentences or delete a paragraph, your images flow naturally down the page rather than getting stuck floating in awkward margins.</p>
     </section>
 
-    <section id="file-size-optimization" class="guide-section">
-      <h2>Image Resolution & File Size Management: Balancing Sharpness and Weight</h2>
-      <p>A 50-page PDF containing uncompressed 600 DPI scanner images can easily reach 200 megabytes in size. If a converter exports these raw images directly into Word, the resulting DOCX becomes painfully slow to open, send via email, or edit.</p>
-      <p>PDFtoWordFree includes intelligent <strong>client-side image optimization</strong>. When an extracted raster image exceeds 300 DPI relative to its display size on the page, our browser-based engine re-encodes the image via HTML5 Canvas, downsampling excess resolution while retaining 100% visual sharpness for print and digital viewing. This maintains visual clarity while keeping DOCX file sizes compact and email-friendly.</p>
-    </section>
-
-    <section id="troubleshooting-graphics" class="guide-section">
-      <h2>Troubleshooting Common Graphics Anomalies: Distortions, Inverted Colors & Masks</h2>
-      <p>If you encounter graphics issues in converted files, they typically trace to these PDF graphics features:</p>
-      <ul>
-        <li><strong>Inverted / Negative Colors:</strong> Older PDF documents using <code>/DeviceCMYK</code> color spaces or inverted decode arrays (<code>/Decode [1 0 1 0 1 0 1 0]</code>) can appear like photographic negatives if converted by naive tools. Our engine normalizes the color decode array into standard sRGB space.</li>
-        <li><strong>Soft Mask Transparency (SMask):</strong> Modern logos often feature transparent backgrounds governed by a separate grayscale alpha mask (<code>/SMask</code>). Our parser composites the alpha channel into a clean 32-bit RGBA PNG, ensuring logos float cleanly on white Word pages without dark background boxes.</li>
-      </ul>
+    <section id="practical-graphics-tips" class="guide-section">
+      <h2>5 Practical Tips to Keep Document Graphics Razor Sharp</h2>
+      <p>If you want pristine graphics in your converted Word documents, follow these 5 tips:</p>
+      <ol>
+        <li><strong>Avoid Repeated JPEG Compression:</strong> If you are creating a PDF in Canva or Word, export photos at High or Maximum quality. Re-compressing already-compressed JPEGs creates noticeable noise artifacts.</li>
+        <li><strong>Use PNG for Logos and Diagrams:</strong> For charts, line drawings, and company logos, always use PNG format. PNG uses lossless compression, keeping fine text and crisp borders perfectly sharp.</li>
+        <li><strong>Maintain Inline Layouts in Word:</strong> When editing in Word, keep images set to "In Line with Text" whenever possible. This prevents unexpected image jumps when you modify text.</li>
+        <li><strong>Check Embedded DPI:</strong> Images intended for printing look best at 300 DPI, while images intended for screen viewing are crisp at 150 to 200 DPI.</li>
+        <li><strong>Use PDFtoWordFree:</strong> Our engine extracts images losslessly and calculates exact EMU dimensions, keeping your graphics crisp and perfectly proportioned.</li>
+      </ol>
     </section>
 
     <section id="frequently-asked-questions" class="guide-section">
       <h2>Frequently Asked Questions</h2>
       <div class="faq-item">
-        <h3>Can I copy and save images from the converted Word document?</h3>
-        <p>Yes! Because all graphics are embedded as standard DrawingML images in the Word file, you can right-click any picture, chart, or logo in Microsoft Word and select <strong>"Save as Picture..."</strong> to save it directly to your computer as a high-resolution PNG or JPEG.</p>
+        <h3>Why do images get stretched in other PDF converters?</h3>
+        <p>Because they make rounding errors when converting between PDF coordinate points and Word's English Metric Units (EMUs). PDFtoWordFree calculates precise EMU dimensions to preserve exact aspect ratios.</p>
       </div>
       <div class="faq-item">
-        <h3>Will charts and graphs remain editable in Microsoft Word?</h3>
-        <p>If the original PDF stored the chart as a vector drawing, our engine extracts the visual lines and text labels cleanly. However, to convert static vector lines into a dynamic, data-driven Excel-backed Microsoft Word chart, the underlying spreadsheet data must be manually re-linked.</p>
+        <h3>Can I extract and save an individual image from the converted Word file?</h3>
+        <p>Yes! In Microsoft Word, you can right-click any image and select "Save as Picture..." to save the original high-resolution PNG or JPEG file directly to your computer.</p>
       </div>
       <div class="faq-item">
-        <h3>Why do transparent logos sometimes display with black boxes in other converters?</h3>
-        <p>This occurs when converters fail to process the PDF Soft Mask (<code>/SMask</code>) alpha channel, dropping transparency and displaying the black background buffer. PDFtoWordFree composites alpha transparency channels into standard RGBA PNG files, preserving crisp, transparent backgrounds.</p>
+        <h3>Does converting compress or degrade the quality of my photos?</h3>
+        <p>No. Our engine extracts embedded JPEG and PNG image streams directly from the PDF byte stream without lossy re-encoding, preserving 100% of the original image quality.</p>
+      </div>
+      <div class="faq-item">
+        <h3>Why do images sometimes cover up text in Word?</h3>
+        <p>This happens when images are inserted as floating anchored objects set to "In Front of Text." PDFtoWordFree uses inline shapes so that images flow naturally within paragraphs and never obscure text.</p>
       </div>
     </section>
-  `,
-  faq: [
-    {
-      q: 'Can I copy and save images from the converted Word document?',
-      a: 'Yes. All extracted graphics are stored as native PNG and JPEG files inside the Word package. You can right-click any graphic in Word and choose "Save as Picture".'
-    },
-    {
-      q: 'Will charts and graphs remain editable in Microsoft Word?',
-      a: 'Extracted vector charts preserve high-resolution line clarity and labels. Converting them to dynamic Excel-backed charts requires re-linking tabular source data in Word.'
-    },
-    {
-      q: 'Why do transparent logos sometimes display with black boxes in other converters?',
-      a: 'Inferior tools drop the PDF Soft Mask (/SMask) transparency channel. PDFtoWordFree composites alpha channels into 32-bit RGBA PNGs, preserving transparent logo backgrounds.'
-    }
-  ]
+  `
 };

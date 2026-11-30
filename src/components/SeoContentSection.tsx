@@ -15,7 +15,7 @@ export const SeoContentSection: React.FC = () => {
             How to Convert PDF to Word for Free (Without Changing Format &amp; No Account)
           </h2>
           <p className="mt-4 text-base text-slate-600 dark:text-slate-400">
-            Learn how PDFtoWordFree.org reconstructs complex layouts, font styles, and tables directly inside your browser without requiring registration or changing your original document format.
+            See how PDFtoWordFree.org rebuilds paragraphs, font styles, and data tables right inside your browser without forcing you to sign up or wrecking your layout.
           </p>
         </div>
 
@@ -25,13 +25,13 @@ export const SeoContentSection: React.FC = () => {
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-10 shadow-sm">
             <h3 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
               <Zap className="w-6 h-6 text-blue-600 dark:text-blue-400 shrink-0" />
-              <span>Why Use PDFtoWordFree.org Instead of Traditional Converters?</span>
+              <span>Why I Built PDFtoWordFree.org Differently</span>
             </h3>
             <p className="text-slate-600 dark:text-slate-400 leading-relaxed mb-4 text-sm sm:text-base">
-              Most conventional online PDF converters require you to upload your sensitive personal or business documents to a remote cloud server. This exposes confidential contracts, tax returns, resumes, and medical records to security vulnerabilities and retention risks.
+              Most online PDF converters make you upload your personal or work documents to a remote cloud server—meaning your private contracts, tax returns, resumes, and bank statements sit on someone else's hard drive. On top of that, many tools gate the download behind an email wall or wrap every line in an uneditable floating text box.
             </p>
             <p className="text-slate-600 dark:text-slate-400 leading-relaxed text-sm sm:text-base">
-              <strong>PDFtoWordFree.org</strong> operates on a <strong>100% Client-Side Architecture</strong>. Leveraging modern JavaScript and Mozilla PDF.js, all parsing and Word (.docx) generation happens strictly inside your local device’s memory. Your data never touches any external web server, ensuring total privacy.
+              <strong>PDFtoWordFree.org</strong> works completely inside your browser. Using JavaScript, Mozilla PDF.js, and Web Workers, all parsing and Word (<code>.docx</code>) generation runs locally in your device’s RAM. Your files never leave your computer or phone.
             </p>
           </div>
 

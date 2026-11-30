@@ -9,132 +9,119 @@ export const guide7 = {
   lastUpdated: 'November 28, 2026',
   author: {
     name: 'Merazul Khan',
-    role: 'Lead Developer & Document Architecture Specialist',
+    role: 'Lead Developer & Maintainer',
     avatar: '👨‍💻',
   },
-  summary: 'Converting complex documents containing mixed portrait pages and landscape spreadsheets often results in truncated diagrams, clipped headers, and destroyed margin alignments. This technical guide explains the five ISO 32000 boundary boxes, Word section breaks, and dynamic geometry preservation.',
+  summary: 'Nothing ruins a converted Word document faster than having a wide landscape spreadsheet forcibly squashed into a narrow portrait page with its right side chopped off. Here is a developer guide to how PDF boundary boxes work, how Word handles section breaks, and how we preserve mixed orientations and dynamic margins.',
   tableOfContents: [
-    { id: 'pdf-boundary-boxes-explained', title: 'Demystifying PDF Boundary Boxes: MediaBox, CropBox & BleedBox' },
-    { id: 'word-openxml-sections', title: 'Word OpenXML Section Architecture: How Section Properties Control Layout' },
-    { id: 'mixed-page-orientations', title: 'Handling Mixed Orientations: Seamlessly Mixing Portrait & Landscape' },
-    { id: 'calculating-dynamic-margins', title: 'Calculating Dynamic Page Margins from Visual Content Boundaries' },
-    { id: 'headers-footers-page-numbers', title: 'Running Headers, Footers, and Continuous Page Numbering' },
-    { id: 'walkthrough-complex-reports', title: 'Step-by-Step Walkthrough for Complex Technical Reports & Manuals' },
-    { id: 'common-margin-traps', title: 'Common Margin Traps and How to Prevent Content Clipping in Word' },
+    { id: 'the-mixed-orientation-trap', title: 'The Mixed Orientation Nightmare: Why Landscape Pages Get Sliced' },
+    { id: 'pdf-boundary-boxes-explained', title: 'Understanding PDF Boundary Boxes: MediaBox vs. CropBox' },
+    { id: 'word-openxml-sections', title: 'How Microsoft Word Handles Page Setup: Section Properties and Twips' },
+    { id: 'dynamic-orientation-switching', title: 'How We Switch Between Portrait and Landscape Automatically' },
+    { id: 'calculating-dynamic-margins', title: 'Calculating Dynamic Margins from Content Boundaries' },
+    { id: 'headers-footers-page-numbers', title: 'Keeping Headers, Footers, and Page Numbers Intact' },
+    { id: 'practical-geometry-tips', title: '5 Practical Tips for Flawless Page Layouts in Word' },
     { id: 'frequently-asked-questions', title: 'Frequently Asked Questions' }
   ],
   contentHtml: `
+    <section id="the-mixed-orientation-trap" class="guide-section">
+      <h2>The Mixed Orientation Nightmare: Why Landscape Pages Get Sliced</h2>
+      <p>Have you ever converted a technical report, an engineering spec sheet, or an annual financial report, only to be horrified by what happened to page 3?</p>
+      <p>Pages 1 and 2 were standard portrait text—they looked fine. But page 3 was a wide, multi-column financial spreadsheet or a landscape architecture diagram. When you opened the converted Word file, the converter stubbornly forced the entire document into portrait mode. Your wide landscape spreadsheet was violently chopped in half at the 8.5-inch mark, pushing half your data columns into outer space, while headers and footers collided with the text.</p>
+      <p>This happens because most simplistic conversion tools apply a single global page setting to the entire document. If page 1 is portrait, they assume every page must be portrait.</p>
+      <p>When I was building the layout generator for <strong>PDFtoWordFree.org</strong>, I knew this wasn't good enough. Real documents in the real world mix portrait letters with landscape balance sheets all the time. Here is how page geometry actually works under the hood and how we solve it.</p>
+    </section>
+
     <section id="pdf-boundary-boxes-explained" class="guide-section">
-      <h2>Demystifying PDF Boundary Boxes: MediaBox, CropBox & BleedBox</h2>
-      <p>When you print a PDF or view it on a monitor, you see a crisp, uniform rectangle. However, behind that visual surface, the Portable Document Format (ISO 32000) employs an intricate, multi-layered spatial geometry system consisting of up to five distinct, nested rectangular boundary boxes. Understanding these boxes is essential to solving layout and margin clipping issues during conversion:</p>
-      
+      <h2>Understanding PDF Boundary Boxes: MediaBox vs. CropBox</h2>
+      <p>To understand why pages get clipped or display strange margins, you have to look at how the PDF standard (<strong>ISO 32000</strong>) defines page boundaries. A single PDF page actually has up to five different rectangular boundary boxes defined in its dictionary:</p>
+
       <h3>1. The MediaBox</h3>
-      <p>The <code>/MediaBox</code> defines the physical boundaries of the medium upon which the page is intended to be displayed or printed. In commercial printing, this includes the full physical sheet of paper, including extra space for color registration marks, trim lines, and printer calibration bars. In a standard US Letter PDF, the MediaBox is defined as an array of four points: <code>[0, 0, 612, 792]</code> (8.5 &times; 11 inches at 72 points per inch).</p>
+      <p>The <code>/MediaBox</code> represents the full physical dimensions of the medium. For standard US Letter, it is <code>[0, 0, 612, 792]</code> (612 by 792 points at 72 points per inch, which equals 8.5 x 11 inches). But in commercial printing, the MediaBox is often much larger than the finished page to include printer trim marks, color calibration bars, and bleed zones.</p>
 
       <h3>2. The CropBox</h3>
-      <p>The <code>/CropBox</code> defines the visible region of the page displayed by PDF viewing applications. If an author created a document with printer marks outside the live area, the CropBox clips those marks away. When a PDF reader opens the file, it renders only the region inside the CropBox. If a PDF converter mistakenly reads the MediaBox instead of the CropBox, the converted Word document will inherit awkward blank borders containing stray printer calibration marks!</p>
+      <p>The <code>/CropBox</code> defines the actual visible area displayed on your screen by PDF readers. If an author created a document with printer marks outside the live area, the CropBox cuts them off so the reader sees only the clean page.</p>
+      <p>If a converter mistakenly reads the MediaBox instead of the CropBox, your converted Word document will inherit massive, awkward blank margins or even stray printer registration marks! In our engine, we always prioritize the <code>/CropBox</code>, falling back to the <code>/MediaBox</code> only when an explicit CropBox isn't declared.</p>
 
-      <h3>3. The BleedBox, TrimBox, and ArtBox</h3>
-      <ul>
-        <li><strong>BleedBox:</strong> Defines the region to which page content should be clipped in a production printing environment (allowing background graphics to bleed off the paper edge).</li>
-        <li><strong>TrimBox:</strong> Defines the intended dimensions of the finished page after physical trimming.</li>
-        <li><strong>ArtBox:</strong> Defines the meaningful content boundary (text and graphics) of the page, excluding surrounding white space.</li>
-      </ul>
-      <p><strong>PDFtoWordFree.org</strong> prioritizes the <code>/CropBox</code>, falling back to <code>/MediaBox</code> only when an explicit CropBox is absent. This guarantees that your converted Word document matches the exact visible dimensions intended by the author.</p>
+      <h3>3. The Rotation Flag (/Rotate)</h3>
+      <p>Here is an insidious trap: sometimes a page's CropBox says width is 612 and height is 792 (portrait dimensions), but the page has a dictionary key <code>/Rotate 90</code>! Visually, the user sees a landscape page because the viewer rotates it by 90 degrees. If a converter ignores the <code>/Rotate</code> operator, the text will be extracted sideways! Our engine evaluates both the aspect ratio and the rotation flag to determine the true orientation.</p>
     </section>
 
     <section id="word-openxml-sections" class="guide-section">
-      <h2>Word OpenXML Section Architecture: How Section Properties Control Layout</h2>
-      <p>In Microsoft Word (ISO/IEC 29500 OpenXML), page geometry—such as paper size, orientation, margins, and header/footer bindings—is controlled through <strong>Section Properties</strong> (<code>&lt;w:sectPr&gt;</code>). A Word document can be divided into multiple independent sections separated by section breaks:</p>
-      <pre><code>&lt;w:p&gt;
-  &lt;w:pPr&gt;
-    &lt;w:sectPr&gt;
-      &lt;w:pgSz w:w="12240" w:h="15840" w:orient="portrait"/&gt;
-      &lt;w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440"/&gt;
-    &lt;/w:sectPr&gt;
-  &lt;/w:pPr&gt;
-&lt;/w:p&gt;</code></pre>
-      <p>Notice the measurement units: OpenXML records page dimensions and margins in <strong>twips</strong> (1/1440th of an inch). A standard 8.5 &times; 11 inch portrait page has a width of 12,240 twips (8.5 &times; 1440) and a height of 15,840 twips (11 &times; 1440). Standard 1-inch margins translate to 1,440 twips on all four sides. If a converter applies a single global page setup to the entire document, any document with mixed orientations will suffer severe layout truncation.</p>
+      <h2>How Microsoft Word Handles Page Setup: Section Properties and Twips</h2>
+      <p>In Microsoft Word (<strong>ISO/IEC 29500 OpenXML</strong>), you cannot simply change the orientation of an individual page on a whim. In Word, page dimensions, orientation, and margins are strictly bound to <strong>Sections</strong> using the <code>&lt;w:sectPr&gt;</code> element.</p>
+      <p>Here is what a portrait section looks like inside Word OpenXML:</p>
+      <pre><code>&lt;w:sectPr&gt;
+  &lt;w:pgSz w:w="12240" w:h="15840" w:orient="portrait"/&gt;
+  &lt;w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440"/&gt;
+&lt;/w:sectPr&gt;</code></pre>
+      <p>Notice the measurement units: Word doesn't use points or pixels. It uses <strong>twips</strong> (twentieths of a typographic point, or 1/1440th of an inch). A standard 8.5 x 11 inch portrait page is 12,240 twips wide (8.5 x 1440) and 15,840 twips tall (11 x 1440).</p>
+      <p>To switch from a portrait page to a landscape page, Word requires an explicit <strong>Next Page Section Break</strong>, followed by a brand-new <code>&lt;w:sectPr&gt;</code> where the width and height values are swapped:</p>
+      <pre><code>&lt;w:sectPr&gt;
+  &lt;w:pgSz w:w="15840" w:h="12240" w:orient="landscape"/&gt;
+  &lt;w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440"/&gt;
+&lt;/w:sectPr&gt;</code></pre>
     </section>
 
-    <section id="mixed-page-orientations" class="guide-section">
-      <h2>Handling Mixed Orientations: Seamlessly Mixing Portrait & Landscape</h2>
-      <p>A classic document format is the corporate annual report, engineering manual, or academic dissertation: pages 1 through 10 are standard portrait text pages, page 11 contains an expansive horizontal financial spreadsheet or wide architectural schematic in landscape orientation, and pages 12 through 20 resume portrait layout.</p>
-      <p>When primitive conversion tools process such documents, they force the entire Word file into portrait orientation. Consequently, the landscape spreadsheet on page 11 is abruptly clipped: the right half of the financial table overflows past the right margin into digital oblivion!</p>
-      <p>Our conversion engine actively inspects the <code>/Rotate</code> dictionary attribute and the width-to-height ratio of every single page in the PDF stream:</p>
-      <ul>
-        <li>If <code>PageWidth &gt; PageHeight</code> or <code>Rotate == 90 || Rotate == 270</code>, the page is classified as <strong>Landscape</strong>.</li>
-        <li>If <code>PageHeight &gt;= PageWidth</code>, the page is classified as <strong>Portrait</strong>.</li>
-      </ul>
-      <p>Whenever a transition between portrait and landscape pages is detected, the engine dynamically injects a <strong>Section Break (Next Page)</strong> in OpenXML, configuring the landscape section with inverted dimensions: <code>w:w="15840" w:h="12240" w:orient="landscape"</code>. This guarantees that your wide spreadsheets and charts display in full horizontal glory without truncation.</p>
+    <section id="dynamic-orientation-switching" class="guide-section">
+      <h2>How We Switch Between Portrait and Landscape Automatically</h2>
+      <p>In PDFtoWordFree, our document generator inspects every single page during extraction:</p>
+      <ol>
+        <li>It reads the CropBox width and height, applying any <code>/Rotate</code> transformation.</li>
+        <li>It calculates whether the visible width is greater than the height. If <code>width &gt; height</code>, the page is classified as <strong>Landscape</strong>; otherwise, it is <strong>Portrait</strong>.</li>
+        <li>When the engine transitions from a portrait page to a landscape page (or vice versa), it automatically inserts a section break in Word and injects a new <code>&lt;w:sectPr&gt;</code> with the matching twip dimensions and orientation flag.</li>
+      </ol>
+      <p>When you open your converted document in Microsoft Word, you don't get chopped-off tables. The portrait pages remain portrait, and the landscape pages seamlessly open wide, preserving your full spreadsheets, charts, and diagrams exactly as intended.</p>
     </section>
 
     <section id="calculating-dynamic-margins" class="guide-section">
-      <h2>Calculating Dynamic Page Margins from Visual Content Boundaries</h2>
-      <p>PDF documents rarely have explicit "margin" metadata. Instead, margins are emergent properties: the distance between the edge of the CropBox and the outermost glyph or vector path. Naive converters frequently assign hardcoded 1-inch (1440 twip) margins across every converted page. If an original PDF had narrow 0.5-inch margins (such as a legal contract or dense invoice), forcing 1-inch margins compresses the printable text width, causing every line to wrap prematurely and pushing the document from 2 pages onto 4 pages!</p>
-      <p>Our engine calculates <strong>dynamic bounding margins</strong>:</p>
-      <ol>
-        <li>Compute the minimum X-coordinate (left margin) and maximum X-coordinate (right margin) across all text baselines on the page.</li>
-        <li>Compute the minimum Y-coordinate (bottom margin) and maximum Y-coordinate (top margin).</li>
-        <li>Compare these physical content bounds against standard Word margin presets (Normal 1.0", Narrow 0.5", Moderate 0.75").</li>
-        <li>Assign the closest matching OpenXML margin parameters (<code>&lt;w:pgMar&gt;</code>) so that text wraps at the exact same line boundaries as the original PDF.</li>
-      </ol>
+      <h2>Calculating Dynamic Margins from Content Boundaries</h2>
+      <p>Another major reason converted files look sloppy is rigid margin assumptions. Many tools slap a default 1-inch (1440 twips) margin on every document. But what if your original PDF was a dense invoice or contract that used tight 0.5-inch margins to fit everything onto one page? Slapping 1-inch margins on it forces text to spill over onto an unwanted second page!</p>
+      <p>Our layout engine calculates margins dynamically:</p>
+      <ul>
+        <li>It measures the distance between the CropBox edge and the leftmost text character baseline to determine the true left margin.</li>
+        <li>It checks the topmost baseline to establish the header margin.</li>
+        <li>It writes these measured values directly into the section's <code>&lt;w:pgMar&gt;</code> properties in twips.</li>
+      </ul>
+      <p>This dynamic calculation keeps single-page documents strictly on a single page, preventing awkward overflow.</p>
     </section>
 
     <section id="headers-footers-page-numbers" class="guide-section">
-      <h2>Running Headers, Footers, and Continuous Page Numbering</h2>
-      <p>In a PDF, running headers (e.g., "Chapter 4: Structural Dynamics") and page numbers ("Page 42") are simply regular text fragments repeated at the top and bottom of each page. If converted into standard body paragraphs, these headers become fixed text that awkwardly breaks up continuous paragraphs if you edit content in Word.</p>
-      <p>Our engine detects repeating header and footer patterns across consecutive pages. When identical text strings occur at the top 50 points or bottom 50 points across multiple pages, the parser extracts them from the body stream and synthesizes genuine Word headers and footers (<code>&lt;w:headerReference&gt;</code> and <code>&lt;w:footerReference&gt;</code>) linked to the document sections.</p>
+      <h2>Keeping Headers, Footers, and Page Numbers Intact</h2>
+      <p>In a PDF, running headers (like "Chapter 4: Operating Procedures") and page numbers ("Page 14 of 50") are just regular text fragments sitting near the top and bottom of the page. If a converter treats them as regular body paragraphs, they get mixed right into your text flow.</p>
+      <p>Our spatial parser separates headers and footers by checking coordinates against dynamic page zones. Text sitting within the top 8% or bottom 8% of the page that repeats with identical horizontal alignments across consecutive pages is recognized as running headers/footers, preventing them from interrupting body paragraphs.</p>
     </section>
 
-    <section id="walkthrough-complex-reports" class="guide-section">
-      <h2>Step-by-Step Walkthrough for Complex Technical Reports & Manuals</h2>
-      <p>To convert complex multi-format documents without formatting errors, follow this workflow:</p>
+    <section id="practical-geometry-tips" class="guide-section">
+      <h2>5 Practical Tips for Flawless Page Layouts in Word</h2>
+      <p>If you are working with complex multi-page documents, keep these practical tips in mind:</p>
       <ol>
-        <li><strong>Open PDFtoWordFree:</strong> Navigate to <a href="/pdf-to-word-without-changing-format">PDFtoWordFree Format Preservation</a>.</li>
-        <li><strong>Drop Document:</strong> Upload your mixed-orientation report. The in-browser engine scans the page dictionary array.</li>
-        <li><strong>Automatic Section Mapping:</strong> The engine automatically detects page rotations, switches between portrait and landscape section definitions, and computes margin twips in local RAM.</li>
-        <li><strong>Download & Edit:</strong> Download your DOCX. In Microsoft Word, enable the Navigation Pane to verify that all landscape charts and portrait chapters display in continuous, editable harmony.</li>
+        <li><strong>Check for Section Breaks in Word:</strong> In Microsoft Word, you can click the &para; button (Show/Hide Formatting Marks) on the Home tab. This makes section breaks visible, allowing you to see exactly where landscape sections begin and end.</li>
+        <li><strong>Ensure Consistent Paper Sizes:</strong> If you are combining multiple documents before converting, make sure they all use either US Letter or A4, rather than mixing paper standards.</li>
+        <li><strong>Avoid Extremely Narrow Margins:</strong> While 0.5-inch margins are fine, margins under 0.25 inches can trigger printer warning dialogs in Microsoft Word.</li>
+        <li><strong>Keep Rotation Angles at 90 Degrees:</strong> Avoid arbitrary rotation angles (like 12 degrees). Standard portrait and landscape orientations translate cleanly to Word, while arbitrary tilts cannot be represented as native Word pages.</li>
+        <li><strong>Use PDFtoWordFree:</strong> Our engine handles mixed orientations and dynamic twip margins automatically, keeping your landscape tables intact.</li>
       </ol>
-    </section>
-
-    <section id="common-margin-traps" class="guide-section">
-      <h2>Common Margin Traps and How to Prevent Content Clipping in Word</h2>
-      <p>Be aware of these frequent geometry pitfalls when converting technical documents:</p>
-      <ul>
-        <li><strong>Negative Margins / Bleed Graphics:</strong> In marketing brochures, background imagery often extends all the way to the paper edge (zero margin). When opened in Word, printers will warn about non-printable margins. This is normal behavior for full-bleed artwork.</li>
-        <li><strong>Rotated Architectural Drawings:</strong> Some CAD-generated PDFs store landscape drawings inside a portrait MediaBox with a <code>/Rotate 90</code> flag. Our parser normalizes the rotation angle so the resulting Word page is natively configured in landscape format.</li>
-      </ul>
     </section>
 
     <section id="frequently-asked-questions" class="guide-section">
       <h2>Frequently Asked Questions</h2>
       <div class="faq-item">
-        <h3>Will landscape pages stay landscape in the converted Word file?</h3>
-        <p>Yes! PDFtoWordFree detects page aspect ratios and rotation tags, inserting Word section breaks with explicit landscape orientation properties so horizontal tables and diagrams remain perfectly aligned.</p>
+        <h3>Why does Microsoft Word cut off the right side of my landscape pages?</h3>
+        <p>This occurs when a converter forces all pages into portrait mode. Because portrait pages are only 8.5 inches wide, any 11-inch wide landscape content gets cut off at the edge. PDFtoWordFree detects landscape pages and creates native Word landscape sections.</p>
       </div>
       <div class="faq-item">
-        <h3>Why do some converters cut off text on the right side of the page?</h3>
-        <p>This happens when converters apply rigid margin measurements or fail to recognize European A4 paper vs. US Letter paper. Our engine calculates dynamic margins based on actual content bounding boxes to prevent any clipping.</p>
+        <h3>How does PDFtoWordFree know when to make a page landscape?</h3>
+        <p>Our parser evaluates each page's CropBox width, height, and internal rotation flag. If the width is greater than the height, it inserts a Word section break and sets the orientation to landscape.</p>
       </div>
       <div class="faq-item">
-        <h3>Can I change page margins in Word after conversion?</h3>
-        <p>Yes. Because our engine outputs clean, reflowable OpenXML text paragraphs rather than fixed text boxes, you can adjust margins in Microsoft Word (Layout &rarr; Margins) and all text will naturally reflow to fill the new dimensions.</p>
+        <h3>Can I change an individual page back to portrait inside Word?</h3>
+        <p>Yes! Because we create separate sections for orientation changes, you can place your cursor in that section, go to Layout &gt; Orientation in Word, and switch it without altering the rest of your document.</p>
+      </div>
+      <div class="faq-item">
+        <h3>Why did a 1-page PDF turn into 2 pages in Word?</h3>
+        <p>This happens when a converter uses default 1-inch margins on a document that originally used narrow 0.5-inch margins. Our converter dynamically calculates margins to preserve single-page fit.</p>
       </div>
     </section>
-  `,
-  faq: [
-    {
-      q: 'Will landscape pages stay landscape in the converted Word file?',
-      a: 'Yes. PDFtoWordFree inspects rotation flags and aspect ratios, creating native Word section breaks with explicit landscape settings for wide diagrams and spreadsheets.'
-    },
-    {
-      q: 'Why do some converters cut off text on the right side of the page?',
-      a: 'Text clipping occurs when tools ignore CropBoxes or force rigid margins across paper sizes. Our engine computes dynamic margins from content bounds to eliminate clipping.'
-    },
-    {
-      q: 'Can I change page margins in Word after conversion?',
-      a: 'Yes. Because content is reconstructed into reflowable OpenXML paragraphs instead of static boxes, changing margins in Word allows text to fluidly reflow.'
-    }
-  ]
+  `
 };

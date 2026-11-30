@@ -90,7 +90,7 @@ const guidesDataTsContent = `export interface GuideArticleData {
   summary: string;
   tableOfContents: { id: string; title: string }[];
   contentHtml: string;
-  faq: { q: string; a: string }[];
+  faq?: { q: string; a: string }[];
 }
 
 export const GUIDES_DATA: GuideArticleData[] = ${JSON.stringify(ALL_10_GUIDES, null, 2)};

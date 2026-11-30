@@ -39,17 +39,17 @@ const subpages = [
     badge: '<div id="hero-badge" style="display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 9999px; background: #ecfdf5; border: 1px solid #a7f3d0; color: #047857; font-size: 13px; font-weight: 600; margin-bottom: 20px;">✨ 100% Free • No Sign Up • No Email Required • Instant DOCX</div>',
     h1: 'PDF to Word converter free, <span style="color: #059669;">no sign up</span>',
     intro: 'Convert any PDF into editable Microsoft Word (DOCX) format with no sign up, no email address, and no account required. 100% free and private in-browser conversion.',
-    articleTitle: 'Why We Offer 100% Free PDF to Word Conversion Without Sign Up or Accounts',
+    articleTitle: 'Why I Built a 100% Free PDF to Word Converter With Zero Sign-Up',
     articleHtml: `
       <section style="margin-bottom: 24px;">
-        <h3 style="font-size: 20px; font-weight: 700; color: #0f172a; margin-bottom: 12px;">The Problem with Modern Online Converters</h3>
-        <p style="margin-bottom: 12px;">Most file conversion websites lure users in with promises of free services, only to gatekeep the converted document behind an account creation screen, an email verification wall, or a 7-day credit card trial. Once you submit your email, it is routinely used for aggressive marketing newsletters or sold to data brokers.</p>
-        <p>At <strong>PDFtoWordFree.org</strong>, we believe basic document utility should be universally accessible, frictionless, and respectful of personal privacy. We never ask for your name, email address, password, or credit card details.</p>
+        <h3 style="font-size: 20px; font-weight: 700; color: #0f172a; margin-bottom: 12px;">The Bait-and-Switch Paywall Problem</h3>
+        <p style="margin-bottom: 12px;">We have all been trapped by the same annoying trick: you search for a free PDF converter, upload your resume or lease, wait 30 seconds for a progress bar, and right when you click Download, a popup demands your email address, a password, or a 7-day "free trial" credit card.</p>
+        <p>I built <strong>PDFtoWordFree.org</strong> to be the exact opposite. There is no account system, no email verification wall, and no credit card form. You drop your PDF in, convert it to DOCX, and get back to your work.</p>
       </section>
       <section style="margin-bottom: 24px;">
-        <h3 style="font-size: 20px; font-weight: 700; color: #0f172a; margin-bottom: 12px;">How In-Browser Conversion Enables Zero Sign Up</h3>
-        <p style="margin-bottom: 12px;">Traditional websites force accounts because their cloud servers incur high bandwidth and processing costs for each uploaded document. They restrict anonymous visitors to keep server bills low.</p>
-        <p>Because PDFtoWordFree runs entirely client-side in your web browser, your own browser's CPU processes the file. We do not incur server processing overhead per conversion, allowing us to offer unlimited, anonymous, 100% free document conversion forever.</p>
+        <h3 style="font-size: 20px; font-weight: 700; color: #0f172a; margin-bottom: 12px;">How We Can Offer This Free Without Sign Up</h3>
+        <p style="margin-bottom: 12px;">Most converter websites force you to create an account because they pay expensive cloud server bills every time someone uploads a file. To cover those server costs, they throttle free users and push paid subscriptions.</p>
+        <p>Because our converter runs 100% inside your own browser using JavaScript and Web Workers, your computer or phone does the work locally. There is zero file upload bandwidth and zero server queue—which lets us keep the tool free, anonymous, and unlimited.</p>
       </section>
     `
   },
@@ -62,19 +62,19 @@ const subpages = [
     badge: '<div id="hero-badge" style="display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 9999px; background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8; font-size: 13px; font-weight: 600; margin-bottom: 20px;">✨ 100% Free • Precise Formatting • Layout &amp; Table Preservation</div>',
     h1: 'Convert PDF to Word <span style="color: #2563eb;">Without Changing Format</span>',
     intro: 'Preserve exact typography, multi-column tables, line baselines, bullet points, and page margins when converting PDF to Word (DOCX).',
-    articleTitle: 'Preserving Layouts, Tables & Margins: The Complete Technical Overview',
+    articleTitle: 'How We Keep Layouts, Tables & Margins Intact Without Floating Boxes',
     articleHtml: `
       <section style="margin-bottom: 24px;">
-        <h3 style="font-size: 20px; font-weight: 700; color: #0f172a; margin-bottom: 12px;">The Core Challenge: Absolute Positioning vs. Flow XML</h3>
-        <p style="margin-bottom: 12px;">PDFs store visual elements at strict X and Y coordinates on a static page. Word documents use flow-based paragraphs and tables. Standard converters simply place every sentence in a floating text box, making the document impossible to edit.</p>
-        <p>PDFtoWordFree uses advanced coordinate clustering to analyze horizontal baselines, line spacing, and column margins. The result is real Microsoft Word paragraphs (<code>&lt;w:p&gt;</code>) and native tables (<code>&lt;w:tbl&gt;</code>) that flow smoothly as you type.</p>
+        <h3 style="font-size: 20px; font-weight: 700; color: #0f172a; margin-bottom: 12px;">Why Most Converters Break When You Start Typing</h3>
+        <p style="margin-bottom: 12px;">A PDF does not store paragraphs—it stores raw X/Y ink coordinates on a fixed page. Cheap converters take the lazy shortcut of wrapping every line into a draggable floating text box. It looks okay until you press Backspace, and then the whole page collides.</p>
+        <p>When I built PDFtoWordFree, I made a strict rule: no floating boxes for body text. Our engine groups characters by horizontal baseline, measures word spacing, and writes true Microsoft Word paragraphs (<code>&lt;w:p&gt;</code>) and native tables (<code>&lt;w:tbl&gt;</code>) that reflow naturally as you edit.</p>
       </section>
       <section style="margin-bottom: 24px;">
-        <h3 style="font-size: 20px; font-weight: 700; color: #0f172a; margin-bottom: 12px;">How to Ensure Maximum Layout Accuracy</h3>
+        <h3 style="font-size: 20px; font-weight: 700; color: #0f172a; margin-bottom: 12px;">Quick Tips for Cleanest Results</h3>
         <ul style="margin-left: 20px; line-height: 1.8;">
-          <li>Use vector-based PDFs exported directly from digital software rather than low-resolution paper scans.</li>
-          <li>Ensure standard fonts (Arial, Calibri, Times New Roman) are used for instant matching.</li>
-          <li>Our engine automatically maps table columns into percentage-width grid cells for flawless resizing.</li>
+          <li>Use native digital PDFs exported from Word, Docs, or InDesign whenever possible instead of blurry phone photos.</li>
+          <li>Standard fonts like Arial, Calibri, and Times New Roman map cleanly without fallback shifts.</li>
+          <li>Tables are built with percentage widths so columns do not clip if you switch between A4 and US Letter paper.</li>
         </ul>
       </section>
     `
@@ -88,16 +88,16 @@ const subpages = [
     badge: '<div id="hero-badge" style="display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 9999px; background: #fffbeb; border: 1px solid #fde68a; color: #b45309; font-size: 13px; font-weight: 600; margin-bottom: 20px;">✨ 100% Free • Password Decryption • Client-Side Security</div>',
     h1: 'Convert <span style="color: #f59e0b;">Locked PDF</span> to <span style="color: #2563eb;">Word Online</span>',
     intro: 'Decrypt password-protected or restricted PDF documents and export editable Word (DOCX) files with 100% in-browser confidentiality.',
-    articleTitle: 'Client-Side Decryption: How to Convert Password-Protected PDFs Safely',
+    articleTitle: 'Decrypting Password-Protected PDFs Safely in Your Browser',
     articleHtml: `
       <section style="margin-bottom: 24px;">
-        <h3 style="font-size: 20px; font-weight: 700; color: #0f172a; margin-bottom: 12px;">Why Cloud Decryption is a Massive Security Risk</h3>
-        <p style="margin-bottom: 12px;">Entering passwords into cloud converter websites means transmitting your secret credentials and confidential document over the internet to an untrusted database. If the server is intercepted, your sensitive data is exposed.</p>
-        <p>PDFtoWordFree solves this with <strong>in-browser cryptographic decryption</strong>. When you enter your document password, Mozilla PDF.js decrypts the AES stream in local RAM. Your password never leaves your device. <em>Note: This tool does not crack passwords; you must enter the authorized password.</em></p>
+        <h3 style="font-size: 20px; font-weight: 700; color: #0f172a; margin-bottom: 12px;">Never Type Your Bank Password into a Cloud Converter</h3>
+        <p style="margin-bottom: 12px;">If you upload a locked tax return or Chase bank statement to a normal website, you are handing a stranger's server both the private document and the secret password to unlock it. That is a huge security risk.</p>
+        <p>PDFtoWordFree keeps decryption 100% local. When you enter your password, our client-side PDF.js parser unlocks the AES stream directly inside your browser's RAM. Neither your password nor your document ever touches the internet. <em>Honest note: we do not crack forgotten AES-256 passwords—you must know the authorized password to open the file.</em></p>
       </section>
       <section style="margin-bottom: 24px;">
-        <h3 style="font-size: 20px; font-weight: 700; color: #0f172a; margin-bottom: 12px;">Supported Encryption Standards</h3>
-        <p>Our client-side parser supports 40-bit RC4, 128-bit RC4, 128-bit AES, and 256-bit AES (ISO 32000-1 and ISO 32000-2 standards). All editing and printing restrictions are safely unlocked upon conversion to DOCX.</p>
+        <h3 style="font-size: 20px; font-weight: 700; color: #0f172a; margin-bottom: 12px;">Supported Locks &amp; Permissions</h3>
+        <p>Our local parser handles 40-bit RC4, 128-bit RC4, 128-bit AES, and 256-bit AES encryption (ISO 32000-1 and 32000-2). Once unlocked and converted, copy, print, and edit restrictions are removed in the fresh DOCX file.</p>
       </section>
     `
   },
@@ -110,12 +110,12 @@ const subpages = [
     badge: '<div id="hero-badge" style="display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 9999px; background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8; font-size: 13px; font-weight: 600; margin-bottom: 20px;">✨ 100% Free • Native DOCX Export • ISO/IEC 29500 Standard</div>',
     h1: 'Convert <span style="color: #ef4444;">PDF</span> to <span style="color: #2563eb;">DOCX Online</span> Free',
     intro: 'Transform any PDF document into standard Microsoft Word Office OpenXML (.docx) format with high accuracy and 100% client-side privacy.',
-    articleTitle: 'Understanding the ISO/IEC 29500 Office OpenXML (.docx) Standard',
+    articleTitle: 'Why Modern .DOCX Files Beat Legacy .DOC Every Time',
     articleHtml: `
       <section style="margin-bottom: 24px;">
-        <h3 style="font-size: 20px; font-weight: 700; color: #0f172a; margin-bottom: 12px;">Why .DOCX is Superior to Legacy .DOC</h3>
-        <p style="margin-bottom: 12px;">The modern <code>.docx</code> format is a zipped collection of XML files adhering to the international ISO/IEC 29500 specification. Unlike binary <code>.doc</code> files, OpenXML documents are robust, cross-platform, resistant to file corruption, and seamlessly editable across Microsoft Word, Google Docs, Apple Pages, and LibreOffice.</p>
-        <p>PDFtoWordFree compiles standard XML trees (including <code>document.xml</code>, <code>styles.xml</code>, and <code>numbering.xml</code>) directly in browser memory to ensure universal compatibility.</p>
+        <h3 style="font-size: 20px; font-weight: 700; color: #0f172a; margin-bottom: 12px;">Built for Word, Google Docs, and Apple Pages</h3>
+        <p style="margin-bottom: 12px;">A modern <code>.docx</code> file is actually a lightweight ZIP archive packed with clean XML files under the ISO/IEC 29500 standard. Unlike old binary <code>.doc</code> files that easily corrupt or break across different computers, DOCX opens cleanly in Microsoft Word, Google Docs, Apple Pages, and LibreOffice.</p>
+        <p>PDFtoWordFree builds the OpenXML tree (<code>document.xml</code>, <code>styles.xml</code>, and <code>numbering.xml</code>) right inside your browser's memory so you get a clean, standard Word file with zero server uploads.</p>
       </section>
     `
   },
@@ -142,19 +142,19 @@ const subpages = [
     badge: '<div id="hero-badge" style="display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 9999px; background: #faf5ff; border: 1px solid #e9d5ff; color: #7e22ce; font-size: 13px; font-weight: 600; margin-bottom: 20px;">✨ 100% Free • OCR Technology • Paper Scans to Word • No Account</div>',
     h1: 'Scanned PDF to Word <span style="color: #9333ea;">with OCR</span>',
     intro: 'Extract selectable, editable text, headings, and tabular data from scanned paper documents, receipts, contracts, and image-based PDFs with in-browser OCR.',
-    articleTitle: 'How to Extract Text from Scanned PDFs and Photos with OCR',
+    articleTitle: 'How Client-Side OCR Extracts Real Text from Scanned Paper PDFs',
     articleHtml: `
       <section style="margin-bottom: 24px;">
-        <h3 style="font-size: 20px; font-weight: 700; color: #0f172a; margin-bottom: 12px;">Vector vs. Raster Scans</h3>
-        <p style="margin-bottom: 12px;">When a scanner creates a PDF, it produces a photograph of paper without real font characters. Trying to highlight text results in selecting the entire page image. Optical Character Recognition (OCR) translates visual pixel patterns into true Unicode characters.</p>
-        <p>For best results, scan documents at 300 DPI in grayscale or true color. Ensure high contrast between text and background paper to prevent character misrecognition.</p>
+        <h3 style="font-size: 20px; font-weight: 700; color: #0f172a; margin-bottom: 12px;">Why Normal Converters Turn Scans into Blank Pages</h3>
+        <p style="margin-bottom: 12px;">When you scan a paper receipt or contract on an office copier, the PDF does not actually store letters—it stores a flat photograph wrapped inside a PDF container. Regular converters look for text streams, find nothing, and spit out a blank Word document.</p>
+        <p>Our <a href="/scanned-pdf-to-word">Scanned PDF to Word</a> tool runs <strong>Tesseract.js</strong> Optical Character Recognition (OCR) directly inside a background Web Worker in your browser. It renders the page onto an offscreen canvas at high resolution and reads the pixel shapes into real, editable Unicode text. For best accuracy, scan at 300 DPI with good contrast and straight alignment.</p>
       </section>
       <section style="margin-bottom: 24px;">
-        <h3 style="font-size: 20px; font-weight: 700; color: #0f172a; margin-bottom: 12px;">Key Benefits: No Email, No Sign Up, No Free Trial Traps</h3>
+        <h3 style="font-size: 20px; font-weight: 700; color: #0f172a; margin-bottom: 12px;">Private OCR: No Email, No Sign Up, No Cloud Uploads</h3>
         <ul style="margin-left: 20px; line-height: 1.8;">
-          <li><strong>No Email Required:</strong> Extract text from scanned PDFs without entering email addresses or receiving marketing newsletters.</li>
-          <li><strong>100% Free Forever:</strong> No 7-day trial limits, no credit card requests, and no subscription paywalls.</li>
-          <li><strong>Zero-Server Confidentiality:</strong> Your scanned contracts, bank statements, and IDs are decrypted and processed in client-side memory without cloud uploads.</li>
+          <li><strong>No Email Required:</strong> Extract text from scanned PDFs without handing over your inbox for marketing spam.</li>
+          <li><strong>100% Free Forever:</strong> No 7-day trial traps, no credit card forms, and no artificial daily caps.</li>
+          <li><strong>Local Browser Privacy:</strong> Your scanned contracts, tax receipts, and IDs stay strictly inside your device's RAM.</li>
         </ul>
       </section>
       <section style="margin-bottom: 24px;">
@@ -284,12 +284,12 @@ const subpages = [
     badge: '<div id="hero-badge" style="display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 9999px; background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8; font-size: 13px; font-weight: 600; margin-bottom: 20px;">ℹ️ About Our Platform &amp; Mission</div>',
     h1: 'About <span style="color: #2563eb;">PDFtoWordFree</span>',
     intro: 'Empowering individuals, students, and businesses worldwide with private, fast, and 100% free document conversion tools without subscriptions or server uploads.',
-    articleTitle: 'Our Mission: Private, Frictionless Document Freedom',
+    articleTitle: 'Why I Built PDFtoWordFree.org',
     articleHtml: `
       <section style="margin-bottom: 24px;">
-        <h3 style="font-size: 20px; font-weight: 700; color: #0f172a; margin-bottom: 12px;">Why We Built PDFtoWordFree</h3>
-        <p style="margin-bottom: 12px;">Every day, millions of students, job seekers, attorneys, and professionals need to convert PDFs to editable Word documents. Gating basic document tasks behind monthly subscriptions or risky cloud servers is unnecessary in the age of modern browser capabilities.</p>
-        <p>Our team engineered a 100% in-browser conversion engine using client-side JavaScript, HTML5 Canvas, and PDF.js, offering zero-latency, private, and free document conversion for everyone.</p>
+        <h3 style="font-size: 20px; font-weight: 700; color: #0f172a; margin-bottom: 12px;">Built by Merazul Khan in India</h3>
+        <p style="margin-bottom: 12px;">Hi, I'm Merazul Khan, the developer behind <strong>PDFtoWordFree.org</strong>. I started building this tool after getting fed up with "free" PDF converters that either ruined two-column resumes with floating text boxes, demanded an email address before letting me download my own file, or uploaded sensitive bank statements to unknown remote servers.</p>
+        <p>Instead of paying for cloud servers to process your documents, I engineered a 100% client-side converter using JavaScript, PDF.js, Tesseract.js, and Web Workers. Your browser does the work in local RAM—meaning your files never leave your computer or phone, and the tool stays free without paywalls.</p>
       </section>
     `
   },
@@ -302,12 +302,12 @@ const subpages = [
     badge: '<div id="hero-badge" style="display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 9999px; background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8; font-size: 13px; font-weight: 600; margin-bottom: 20px;">✉️ Engineering &amp; User Support Desk</div>',
     h1: 'Contact <span style="color: #2563eb;">PDFtoWordFree Team</span>',
     intro: 'Have questions, formatting feedback, or need help with a complex document? Reach out to our engineering and support desk directly.',
-    articleTitle: 'Contact Our Engineering &amp; Support Desk',
+    articleTitle: 'Get in Touch with Merazul Khan',
     articleHtml: `
       <section style="margin-bottom: 24px;">
-        <h3 style="font-size: 20px; font-weight: 700; color: #0f172a; margin-bottom: 12px;">Direct Email Support</h3>
-        <p style="margin-bottom: 12px;">Reach our document processing engineers directly at: <strong><a href="mailto:support@pdftowordfree.org">support@pdftowordfree.org</a></strong>.</p>
-        <p>We review all format bug reports, layout defect submissions, and partnership requests within 24 to 48 business hours.</p>
+        <h3 style="font-size: 20px; font-weight: 700; color: #0f172a; margin-bottom: 12px;">Direct Developer Support</h3>
+        <p style="margin-bottom: 12px;">Found a PDF layout that didn't convert cleanly, spotted a table alignment bug, or have a feature suggestion? Email me directly at <strong><a href="mailto:support@pdftowordfree.org">support@pdftowordfree.org</a></strong>.</p>
+        <p>I personally read and reply to bug reports, formatting feedback, and partnership inquiries from India within 24 to 48 business hours.</p>
       </section>
     `
   },

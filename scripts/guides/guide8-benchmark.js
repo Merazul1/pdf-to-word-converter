@@ -9,164 +9,134 @@ export const guide8 = {
   lastUpdated: 'November 28, 2026',
   author: {
     name: 'Merazul Khan',
-    role: 'Lead Developer & Document Architecture Specialist',
+    role: 'Lead Developer & Maintainer',
     avatar: '👨‍💻',
   },
-  summary: 'Evaluating document conversion architectures requires balancing processing speed, bandwidth consumption, data privacy, and hardware constraints. This objective engineering comparison examines in-browser client-side execution against centralized cloud conversion pipelines, presenting realistic trade-offs and decision criteria.',
+  summary: 'Tired of tech websites making wild, unbelievable speed claims? Here is an honest, behind-the-scenes developer comparison of in-browser client-side conversion versus traditional cloud server processing. We examine real-world upload bottlenecks, memory constraints, privacy trade-offs, and when to use each approach.',
   tableOfContents: [
-    { id: 'evolution-of-conversion', title: 'The Evolution of Document Processing: From Server Farms to Edge Execution' },
-    { id: 'network-latency-dynamics', title: 'Network Latency Dynamics: Local Buffer Access vs. Cloud Upload Queues' },
-    { id: 'privacy-and-compliance', title: 'Privacy and Compliance Guarantees: Zero Data Retention vs. Server Logs' },
-    { id: 'scalability-and-concurrency', title: 'Scalability and Concurrency: Device Independence vs. Shared Bottlenecks' },
-    { id: 'hardware-boundaries', title: 'Realistic Hardware Boundaries: Memory Footprints and Heavy Document Handling' },
-    { id: 'architectural-decision-matrix', title: 'Architectural Decision Matrix: When to Choose Client-Side vs. Cloud' },
-    { id: 'performance-comparison-table', title: 'Technical Architecture & Performance Metric Comparison' },
+    { id: 'the-speed-and-privacy-debate', title: 'The Problem: Why Most "Speed Comparisons" Online Are Misleading' },
+    { id: 'network-latency-dynamics', title: 'The Latency Chain: Upload Bottlenecks vs. Instant Local Memory' },
+    { id: 'privacy-and-compliance', title: 'The Privacy Reality: Server Queues vs. Zero Network Transit' },
+    { id: 'memory-and-device-limits', title: 'Honest Hardware Limits: Where In-Browser Processing Hits a Wall' },
+    { id: 'multi-threading-workers', title: 'How Web Workers Prevent Your Browser from Freezing' },
+    { id: 'decision-matrix', title: 'The Decision Matrix: When In-Browser Wins vs. When Cloud Makes Sense' },
+    { id: 'practical-performance-tips', title: '5 Practical Tips to Speed Up Any PDF Conversion' },
     { id: 'frequently-asked-questions', title: 'Frequently Asked Questions' }
   ],
   contentHtml: `
-    <section id="evolution-of-conversion" class="guide-section">
-      <h2>The Evolution of Document Processing: From Server Farms to Edge Execution</h2>
-      <p>In the early days of the web, converting a complex Portable Document Format (PDF) file into an editable Microsoft Word (.docx) document was an operation that strictly exceeded the computational capabilities of client web browsers. Browsers were lightweight document renderers with single-threaded, slow JavaScript engines and restricted memory heaps. Any sophisticated file processing had to be offloaded to centralized cloud servers running headless Linux distributions with heavy enterprise conversion suites.</p>
-      <p>Over the last decade, web platform capabilities have undergone an unprecedented revolution. With the advent of modern ECMAScript standards, multi-core Web Workers, HTML5 Canvas, typed binary arrays (<code>ArrayBuffer</code>, <code>Uint8Array</code>), and compiled client-side engines, modern browsers operate as powerful, sandboxed virtual machines. Today, sophisticated document parsing, geometric clustering, OCR neural networks, and OpenXML ZIP package generation can execute entirely within the client's local web browser.</p>
-      <p>This architectural shift from centralized cloud server farms to edge in-browser processing introduces substantial advantages in privacy, latency, and cost—along with specific physical hardware limitations that every technical team should understand.</p>
+    <section id="the-speed-and-privacy-debate" class="guide-section">
+      <h2>The Problem: Why Most "Speed Comparisons" Online Are Misleading</h2>
+      <p>Whenever you visit a software website that claims to be <em>"the fastest converter in the world"</em> or boasts about <em>"blazing-fast performance,"</em> you have every right to roll your eyes. The internet is flooded with marketing fluff, fabricated benchmarks, and exaggerated claims.</p>
+      <p>When I built <strong>PDFtoWordFree.org</strong>, I made a conscious choice to avoid gimmicky marketing. I wanted to build a tool that solved real problems using modern web technology, while being completely honest about how it works, what it does well, and where it has real physical limitations.</p>
+      <p>Ten years ago, running a high-accuracy PDF-to-Word conversion inside a web browser was basically impossible. Browsers had slow JavaScript engines, strict memory ceilings, and no access to multi-threading. You had no choice but to send your document to a massive Linux server running heavy office software suites.</p>
+      <p>Today, web browsers have evolved into full-fledged operating environments. Using Web Workers, typed binary memory buffers, and WebAssembly, modern browsers can do heavy computational lifting right on your device. Let's look at the real engineering differences between converting files in your browser versus sending them to a cloud server.</p>
     </section>
 
     <section id="network-latency-dynamics" class="guide-section">
-      <h2>Network Latency Dynamics: Local Buffer Access vs. Cloud Upload Queues</h2>
-      <p>When assessing conversion speed, users often focus exclusively on raw CPU processing time. However, in centralized cloud-based conversion platforms, CPU processing represents only a fraction of the total end-to-end user latency:</p>
-      
-      <h3>1. The Cloud Conversion Latency Chain</h3>
+      <h2>The Latency Chain: Upload Bottlenecks vs. Instant Local Memory</h2>
+      <p>When most people think about conversion speed, they only think about how fast the CPU crunches the file. But when you use a traditional cloud conversion website, CPU crunching is only a tiny part of the total time you spend waiting at your screen:</p>
+
+      <h3>1. The Cloud Conversion Waiting Chain</h3>
       <ul>
-        <li><strong>Outbound Network Upload:</strong> Uploading a 20-megabyte PDF over a standard home broadband or mobile 4G/5G connection requires anywhere from 4 to 20 seconds depending on upstream network congestion and geographic distance to the server.</li>
-        <li><strong>Server Ingestion & Queueing:</strong> During peak hours, free cloud utilities place incoming conversion jobs into server task queues (e.g., Redis, RabbitMQ, or AWS SQS), forcing users to wait several seconds or minutes for a worker node to become available.</li>
-        <li><strong>Remote Processing:</strong> The cloud server runs the conversion, writing files to local disk.</li>
-        <li><strong>Inbound Network Download:</strong> The client must then download the newly generated multi-megabyte Word document back across the public internet.</li>
+        <li><strong>The Upload Bottleneck:</strong> First, your browser must upload the entire PDF over your internet connection. Even on a decent Wi-Fi or 5G connection, uploading a 15MB PDF with high-res photos often takes 5 to 15 seconds. If you are on spotty mobile data or hotel Wi-Fi, it can take minutes.</li>
+        <li><strong>The Server Queue:</strong> Free cloud conversion websites handle thousands of visitors simultaneously. To keep their server bills from skyrocketing, they put free users into a task queue. Your document sits in line waiting for a free worker node to pick it up.</li>
+        <li><strong>Server Processing:</strong> The server runs the conversion, writing files to its temporary disk.</li>
+        <li><strong>The Download Wait:</strong> Finally, your browser must download the newly generated multi-megabyte Word document back across the public internet.</li>
       </ul>
 
-      <h3>2. The Client-Side In-Browser Pipeline</h3>
-      <p>In contrast, <strong>PDFtoWordFree.org</strong> operates on local client memory:</p>
+      <h3>2. The In-Browser Local Memory Pipeline</h3>
+      <p>In contrast, client-side conversion skips the internet entirely for file data:</p>
       <ul>
-        <li><strong>Zero Upload Time:</strong> When you drag a file into the browser window, the native <code>FileReader</code> API reads the file from local storage into browser RAM in less than 50 milliseconds.</li>
-        <li><strong>Zero Server Queueing:</strong> Your document never sits in a remote queue behind hundreds of other worldwide users. Processing begins the exact millisecond you click convert.</li>
-        <li><strong>Local Assembly:</strong> The Word OpenXML ZIP archive is assembled directly in RAM and saved directly to your local downloads folder.</li>
+        <li><strong>Zero Upload Time:</strong> When you drag a file into PDFtoWordFree, your browser's native <code>FileReader</code> loads the bytes from your hard drive into system RAM in a fraction of a second.</li>
+        <li><strong>Zero Waiting in Queue:</strong> Your conversion starts the exact millisecond you click the button. You never wait behind anyone else on the planet because your own computer's CPU is doing the work.</li>
+        <li><strong>Zero Download Time:</strong> The Word OpenXML ZIP container is generated directly in RAM and saved straight to your downloads folder.</li>
       </ul>
-      <p>For small to medium business documents (1 to 50 pages), client-side conversion frequently delivers a finished Word document before a cloud converter has even finished uploading the original PDF payload!</p>
+      <p>For standard documents like resumes, contracts, and business invoices (1 to 25 pages), in-browser conversion often finishes and downloads before a cloud converter has even finished uploading the original file!</p>
     </section>
 
     <section id="privacy-and-compliance" class="guide-section">
-      <h2>Privacy and Compliance Guarantees: Zero Data Retention vs. Server Logs</h2>
-      <p>Beyond latency, data privacy represents the most fundamental differentiator between the two architectures:</p>
-      <p>Centralized cloud converters inherently ingest user documents into remote server infrastructure. Even with strict encryption and promises of scheduled deletion, files are written to physical hard drives, processed by server processes, and registered in web access logs. In corporate, legal, medical, or government contexts, uploading confidential documents to unverified cloud servers introduces direct non-compliance with GDPR, HIPAA, CCPA, and nondisclosure covenants.</p>
-      <p>Client-side in-browser converters operate on an absolute zero-trust model. Because <strong>no file data is ever transmitted across the network</strong>, user privacy is guaranteed not by a legal terms-of-service document, but by the physical laws of computer networking: data that never leaves your device cannot be intercepted, leaked, subpoenaed, or monetized.</p>
+      <h2>The Privacy Reality: Server Queues vs. Zero Network Transit</h2>
+      <p>Beyond speed, the biggest difference between these two architectures is data custody.</p>
+      <p>With cloud converters, you have to trust the provider's privacy policy. You have to believe that their temporary files are actually deleted, that their server logs don't store your personal information, that their cloud storage buckets aren't misconfigured, and that their employees don't peek at uploaded files. For sensitive contracts, tax records, or medical bills, that requires a huge leap of faith.</p>
+      <p>With in-browser conversion, trust isn't based on a privacy policy—it is based on network physics. Because our code runs locally on your machine and never transmits your file across the internet, there are no servers to hack, no databases to breach, and no logs to leak. As we demonstrated in our security guide, you can disconnect your Wi-Fi completely and convert files offline.</p>
     </section>
 
-    <section id="scalability-and-concurrency" class="guide-section">
-      <h2>Scalability and Concurrency: Device Independence vs. Shared Bottlenecks</h2>
-      <p>From an infrastructural scalability standpoint, cloud-based conversion architectures suffer from severe economic and computational bottlenecks. Every conversion consumes server CPU cycles, memory, and bandwidth. To keep cloud infrastructure costs sustainable, cloud operators must implement aggressive throttling, CAPTCHA bot gates, daily conversion quotas, or paywalls requiring monthly credit card subscriptions.</p>
-      <p>Client-side architecture is inherently decentralized. Every user contributes their own device's CPU and RAM to process their own files. Whether 10 users or 100,000 users visit PDFtoWordFree simultaneously, the platform never experiences server CPU bottlenecks, server crashes, or bandwidth slowdowns. This decentralized efficiency is precisely why PDFtoWordFree can remain 100% free, unlimited, and free of mandatory account registrations.</p>
+    <section id="memory-and-device-limits" class="guide-section">
+      <h2>Honest Hardware Limits: Where In-Browser Processing Hits a Wall</h2>
+      <p>Here is where I want to be 100% transparent. While in-browser conversion is incredible for everyday documents, it is not magic. Because processing happens on your local device, it is bounded by your device's physical hardware:</p>
+
+      <h3>1. System RAM and Out-Of-Memory (OOM) Ceilings</h3>
+      <p>Web browser tabs have memory limits enforced by the operating system (typically 1.5GB to 4GB of RAM per tab in 64-bit Chrome). If you try to convert a massive 800-page scanned architectural manual containing thousands of uncompressed images on an older laptop or a budget smartphone with 3GB of total RAM, the browser tab might run out of memory and crash with an "Aw, Snap!" error.</p>
+      <p>For massive, enterprise-scale batch operations (like converting 5,000 scanned archival books overnight), cloud clusters with 64GB of RAM and dedicated GPU accelerators are legitimately better suited.</p>
+
+      <h3>2. Mobile Battery and CPU Heat</h3>
+      <p>If you run heavy Optical Character Recognition (OCR) on a 50-page scanned PDF using a mobile phone, the phone's processor will run at high capacity for a couple of minutes, which uses battery power and can cause the device to warm up. On modern desktop or laptop computers, this is rarely an issue, but on older phones, it is noticeable.</p>
     </section>
 
-    <section id="hardware-boundaries" class="guide-section">
-      <h2>Realistic Hardware Boundaries: Memory Footprints and Heavy Document Handling</h2>
-      <p>Technical integrity requires acknowledging the real-world operational constraints of client-side browser execution. While client-side conversion excels for typical office documents, it encounters physical boundaries when dealing with extreme edge cases:</p>
+    <section id="multi-threading-workers" class="guide-section">
+      <h2>How Web Workers Prevent Your Browser from Freezing</h2>
+      <p>In standard web development, JavaScript runs on a single main thread. That means if a script performs heavy math—like analyzing 20,000 coordinate vectors on a PDF page—the browser cannot update the screen. The mouse cursor freezes, buttons become unclickable, and the browser displays an alert saying <em>"This page is not responding."</em></p>
+      <p>To avoid this completely, we offload all document parsing and OCR calculations to background <strong>Web Workers</strong>:</p>
+      <pre><code>// Main thread stays completely responsive
+const worker = new Worker('/workers/pdfParserWorker.js');
+worker.postMessage({ buffer: fileData });
+
+worker.onmessage = function(e) {
+  // Update progress bar smoothly without UI stutter
+  updateProgressBar(e.data.progress);
+};</code></pre>
+      <p>Because the heavy computation happens in a background worker thread, your main browser window remains completely smooth, animations stay fluid, and you can cancel the conversion at any time.</p>
+    </section>
+
+    <section id="decision-matrix" class="guide-section">
+      <h2>The Decision Matrix: When In-Browser Wins vs. When Cloud Makes Sense</h2>
+      <p>Here is a clear, practical guide for choosing the right tool for your specific situation:</p>
+
+      <h3>Use In-Browser Conversion (PDFtoWordFree) When:</h3>
       <ul>
-        <li><strong>Browser Virtual Memory Heaps:</strong> Modern web browsers typically limit the maximum JavaScript memory heap of a single browser tab (e.g., 2 GB in 64-bit Google Chrome, and substantially less on mobile iOS/Android browsers). If a user attempts to process a massive 500-page high-resolution scanned engineering atlas, decoding thousands of megabytes of raw uncompressed bitmap canvas buffers simultaneously can exhaust tab memory and trigger a browser crash (e.g., "Out of Memory" or "Aw, Snap!").</li>
-        <li><strong>Client CPU Constraints:</strong> Complex tasks like Tesseract.js OCR rely on local CPU cores. On high-end multi-core desktop workstations (e.g., Apple Silicon M-series, Intel Core i7/i9, AMD Ryzen), OCR executes swiftly. On low-powered budget mobile smartphones or older Chromebooks, intensive OCR operations will take noticeably longer and generate noticeable device heat.</li>
-        <li><strong>Cloud Server Scalability:</strong> For massive corporate bulk batch jobs (such as converting 10,000 scanned contracts overnight), an enterprise cloud server cluster equipped with 128 GB of RAM and dedicated GPU acceleration remains the appropriate technical choice.</li>
+        <li><strong>Privacy is Critical:</strong> Tax forms, medical records, banking statements, payroll data, NDAs, and confidential business plans.</li>
+        <li><strong>Everyday Business Documents:</strong> Files between 1 and 50 pages (resumes, invoices, contracts, academic papers, and articles).</li>
+        <li><strong>You Have Slow or Metered Internet:</strong> Uploading large files on mobile data or slow home Wi-Fi takes forever; local conversion is nearly instantaneous.</li>
+        <li><strong>You Need to Work Offline:</strong> Converting documents while traveling on a flight or working at a remote site with no Wi-Fi.</li>
+      </ul>
+
+      <h3>Use Specialized Cloud/Server Batches When:</h3>
+      <ul>
+        <li><strong>Massive Archival Batches:</strong> Converting thousands of documents simultaneously via enterprise automated API scripts.</li>
+        <li><strong>Extremely Giant Documents:</strong> 500+ page scanned engineering blueprints or multi-volume law books on a low-memory device.</li>
       </ul>
     </section>
 
-    <section id="architectural-decision-matrix" class="guide-section">
-      <h2>Architectural Decision Matrix: When to Choose Client-Side vs. Cloud</h2>
-      <p>Consult this decision matrix to determine the optimal conversion approach for your specific workflow requirements:</p>
-      <ul>
-        <li><strong>Use In-Browser Client-Side Conversion When:</strong>
-          <ul>
-            <li>You are handling confidential, legal, financial, or personal medical documents.</li>
-            <li>You require instant results without waiting in server queues or uploading heavy files.</li>
-            <li>You want zero sign-up friction, no email submissions, and no credit card paywalls.</li>
-            <li>Your documents are standard office files (1 to 100 pages, contracts, balance sheets, forms, resumes).</li>
-            <li>You are working in offline environments or on metered internet connections.</li>
-          </ul>
-        </li>
-        <li><strong>Use Enterprise Cloud Pipelines When:</strong>
-          <ul>
-            <li>You need to batch-process millions of archived pages programmatically via REST APIs.</li>
-            <li>You are converting gigantic 500+ page high-resolution scanned books on low-spec mobile hardware.</li>
-            <li>Your organization requires centralized audit logging of all converted documents.</li>
-          </ul>
-        </li>
-      </ul>
-    </section>
-
-    <section id="performance-comparison-table" class="guide-section">
-      <h2>Technical Architecture & Performance Metric Comparison</h2>
-      <table style="width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 14px;">
-        <thead>
-          <tr style="background: #f1f5f9; border-bottom: 2px solid #cbd5e1; text-align: left;">
-            <th style="padding: 12px;">Architecture Dimension</th>
-            <th style="padding: 12px;">In-Browser Client-Side Engine</th>
-            <th style="padding: 12px;">Centralized Cloud Server Farm</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr style="border-bottom: 1px solid #e2e8f0;">
-            <td style="padding: 12px; font-weight: 600;">Data Privacy Perimeter</td>
-            <td style="padding: 12px; color: #16a34a;">Local Workstation RAM (Zero Data Transit)</td>
-            <td style="padding: 12px; color: #dc2626;">Remote Cloud Disks &amp; Shared Server Hosts</td>
-          </tr>
-          <tr style="border-bottom: 1px solid #e2e8f0;">
-            <td style="padding: 12px; font-weight: 600;">Network Upload Latency</td>
-            <td style="padding: 12px; color: #16a34a;">0 Seconds (Local File System API)</td>
-            <td style="padding: 12px; color: #dc2626;">5 to 30 Seconds per File (Connection Dependent)</td>
-          </tr>
-          <tr style="border-bottom: 1px solid #e2e8f0;">
-            <td style="padding: 12px; font-weight: 600;">Account &amp; Email Requirement</td>
-            <td style="padding: 12px; color: #16a34a;">None (Anonymous, 100% Free Forever)</td>
-            <td style="padding: 12px; color: #d97706;">Commonly Required to Gatekeep Server Costs</td>
-          </tr>
-          <tr style="border-bottom: 1px solid #e2e8f0;">
-            <td style="padding: 12px; font-weight: 600;">Concurrent Scalability</td>
-            <td style="padding: 12px; color: #16a34a;">Infinite (Decentralized Edge Devices)</td>
-            <td style="padding: 12px; color: #d97706;">Bottlenecked by Server Capacity &amp; Queues</td>
-          </tr>
-          <tr>
-            <td style="padding: 12px; font-weight: 600;">Massive Multi-Gigabyte Files</td>
-            <td style="padding: 12px; color: #d97706;">Bounded by Local Browser Heap Quota</td>
-            <td style="padding: 12px; color: #16a34a;">Scalable via High-Memory Cloud VM Nodes</td>
-          </tr>
-        </tbody>
-      </table>
+    <section id="practical-performance-tips" class="guide-section">
+      <h2>5 Practical Tips to Speed Up Any PDF Conversion</h2>
+      <p>To get the fastest conversion and cleanest Word output every time, keep these simple tips in mind:</p>
+      <ol>
+        <li><strong>Close Heavy Background Tabs:</strong> If you are converting on a laptop with limited RAM, closing a few heavy browser tabs (like video streams or complex web apps) frees up memory for the converter.</li>
+        <li><strong>Keep Digital PDFs Digital:</strong> If you created the original document in Word or Docs, export it as a standard digital PDF rather than printing it to paper and scanning it back in. Digital conversion takes seconds, whereas scanned OCR takes longer.</li>
+        <li><strong>Crop Unnecessary Pages:</strong> If you only need pages 5 through 10 of a 100-page manual, splitting or selecting just those pages will make conversion virtually instantaneous.</li>
+        <li><strong>Use a Modern Browser:</strong> Modern versions of Google Chrome, Firefox, Microsoft Edge, and Safari have heavily optimized JavaScript engines that run client-side code at near-native speeds.</li>
+        <li><strong>Use PDFtoWordFree:</strong> Enjoy fast, private, zero-queue conversions directly in your browser.</li>
+      </ol>
     </section>
 
     <section id="frequently-asked-questions" class="guide-section">
       <h2>Frequently Asked Questions</h2>
       <div class="faq-item">
-        <h3>Why do most other conversion websites force file uploads?</h3>
-        <p>Many legacy conversion platforms were built before modern browser Web Workers and JavaScript memory optimizations existed. They rely on older server-side scripts (like desktop LibreOffice wrappers) that cannot run in web browsers. Furthermore, capturing user emails and files provides monetization opportunities through subscriptions or data marketing.</p>
+        <h3>Why is in-browser conversion faster for normal documents?</h3>
+        <p>Because it completely bypasses the time it takes to upload your file over your internet connection and wait in a shared server queue. The file is read directly from local storage into your device's memory.</p>
       </div>
       <div class="faq-item">
-        <h3>Will client-side conversion slow down my computer?</h3>
-        <p>For standard text documents, conversion consumes minimal CPU power and completes in 1 to 2 seconds. For heavily scanned documents requiring Tesseract.js OCR, our engine utilizes background Web Workers to run processing on spare CPU threads, preventing your web browser interface from freezing or lagging.</p>
+        <h3>Will converting a large PDF crash my browser?</h3>
+        <p>For typical documents (up to 50–100 pages), modern computers handle conversion easily. However, extremely large files (several hundred pages of high-resolution image scans) on devices with very low RAM can occasionally hit browser memory limits.</p>
       </div>
       <div class="faq-item">
-        <h3>Can I convert documents while completely disconnected from the internet?</h3>
-        <p>Yes! Once the PDFtoWordFree.org website is loaded in your browser, all conversion scripts are cached locally. You can turn off your Wi-Fi, enable Airplane Mode, and convert your confidential PDF files with complete peace of mind.</p>
+        <h3>Does in-browser conversion use my mobile data?</h3>
+        <p>No. Once the initial website assets are cached in your browser, the actual file processing is done locally on your phone and uses zero upload or download data.</p>
+      </div>
+      <div class="faq-item">
+        <h3>Why do cloud converters put free users in queues?</h3>
+        <p>Cloud servers cost significant money for hosting, CPU, and bandwidth. To avoid overloading their servers during peak hours, cloud platforms throttle free users and make them wait in queues, reserving priority for paying subscribers.</p>
       </div>
     </section>
-  `,
-  faq: [
-    {
-      q: 'Why do most other conversion websites force file uploads?',
-      a: 'Legacy converters rely on server-side microservices that cannot run in browsers, and use server processing to gatekeep features behind paid accounts and email collection.'
-    },
-    {
-      q: 'Will client-side conversion slow down my computer?',
-      a: 'For typical documents, conversion completes in 1-2 seconds with minimal CPU impact. OCR on scans uses background Web Workers to keep browser tabs responsive.'
-    },
-    {
-      q: 'Can I convert documents while completely disconnected from the internet?',
-      a: 'Yes. Once the web application loads, all conversion scripts reside in local browser memory. You can enable Airplane Mode and convert files 100% offline.'
-    }
-  ]
+  `
 };
