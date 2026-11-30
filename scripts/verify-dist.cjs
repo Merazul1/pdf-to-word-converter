@@ -28,7 +28,7 @@ const filesToCheck = [
 ];
 
 let allPassed = true;
-console.log('--- COMPREHENSIVE SEO & AUDIT AUDIT OF DIST ARTIFACTS ---');
+console.log('--- COMPREHENSIVE AHREFS & SEO AUDIT VERIFICATION ---');
 
 filesToCheck.forEach(relPath => {
   const fullPath = path.join(distDir, relPath);
@@ -57,25 +57,73 @@ filesToCheck.forEach(relPath => {
   console.log(`  Canonical: ${canonical}`);
   console.log(`  Total Words: ${words}`);
 
+  // SEO Title checks
   if (title.length < 50 || title.length > 60) {
     console.error(`  [X] FAILED: Title length ${title.length} outside 50-60 chars!`);
     allPassed = false;
   }
+  // SEO Meta Description checks
   if (desc.length < 120 || desc.length > 155) {
     console.error(`  [X] FAILED: Description length ${desc.length} outside 120-155 chars!`);
     allPassed = false;
   }
+  // No deprecated meta keywords
   if (hasKeywords) {
     console.error(`  [X] FAILED: Contains deprecated <meta name="keywords">!`);
     allPassed = false;
   }
+  // No fake reviews schema
   if (hasFakeRating) {
     console.error(`  [X] FAILED: Contains fake aggregateRating schema!`);
     allPassed = false;
   }
+
+  // 1. Self-reference hreflang check
+  const hreflangMatches = [...html.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)"/g)];
+  if (relPath === 'es/convertir-pdf-a-word/index.html') {
+    const hasEsSelf = hreflangMatches.some(m => m[1] === 'es' && m[2] === canonical);
+    if (!hasEsSelf) {
+      console.error(`  [X] FAILED: Spanish page missing self-referencing hreflang="es"!`);
+      allPassed = false;
+    }
+  } else if (relPath === 'index.html') {
+    const hasEnSelf = hreflangMatches.some(m => m[1] === 'en' && m[2] === 'https://www.pdftowordfree.org/');
+    if (!hasEnSelf) {
+      console.error(`  [X] FAILED: Home page missing self-referencing hreflang="en"!`);
+      allPassed = false;
+    }
+  } else {
+    // English subpage must have self-referencing hreflang="en"
+    const hasEnSelf = hreflangMatches.some(m => m[1] === 'en' && m[2] === canonical);
+    const hasFalseEs = hreflangMatches.some(m => m[1] === 'es');
+    if (!hasEnSelf) {
+      console.error(`  [X] FAILED: Page missing self-referencing hreflang="en" pointing to ${canonical}!`);
+      allPassed = false;
+    }
+    if (hasFalseEs) {
+      console.error(`  [X] FAILED: English subpage has invalid hreflang="es" linking to home Spanish!`);
+      allPassed = false;
+    }
+  }
+
+  // 2. Article schema check for the 10 guide pages
   if (relPath.startsWith('guides/') && relPath !== 'guides/index.html') {
+    const hasArticleSchema = html.includes('"@type": "TechArticle"') || html.includes('"@type": "Article"');
+    if (!hasArticleSchema) {
+      console.error(`  [X] FAILED: Guide page missing TechArticle / Article JSON-LD schema!`);
+      allPassed = false;
+    }
     if (words < 1200) {
       console.error(`  [X] FAILED: Guide word count ${words} is below 1200 words!`);
+      allPassed = false;
+    }
+  }
+
+  // 3. Organization schema check on index.html
+  if (relPath === 'index.html') {
+    const hasOrg = html.includes('"@type": "Organization"') && html.includes('"name": "PDFtoWordFree"');
+    if (!hasOrg) {
+      console.error(`  [X] FAILED: Home page missing Organization schema!`);
       allPassed = false;
     }
   }

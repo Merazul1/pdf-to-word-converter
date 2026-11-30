@@ -1,6 +1,6 @@
 import React from 'react';
 import { BookOpen, Clock, Calendar, ArrowLeft, ArrowRight, ShieldCheck, Share2, CheckCircle2, ChevronRight, HelpCircle } from 'lucide-react';
-import type { GuideArticleData } from '../data/guidesData';
+import { GUIDES_DATA, type GuideArticleData } from '../data/guidesData';
 
 interface GuideArticleProps {
   article: GuideArticleData;
@@ -8,6 +8,10 @@ interface GuideArticleProps {
 }
 
 export const GuideArticle: React.FC<GuideArticleProps> = ({ article, onNavigate }) => {
+  const relatedArticles = GUIDES_DATA
+    .filter((g) => g.slug !== article.slug)
+    .sort((a, b) => (a.category === article.category ? -1 : 1))
+    .slice(0, 3);
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-20">
       {/* Breadcrumb Navigation */}
@@ -154,6 +158,37 @@ export const GuideArticle: React.FC<GuideArticleProps> = ({ article, onNavigate 
           </div>
         </section>
       )}
+
+      {/* Related Technical Guides */}
+      <section className="mt-16 pt-12 border-t border-slate-200 dark:border-slate-800">
+        <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mb-6">
+          Related Technical Guides &amp; Deep-Dives
+        </h2>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {relatedArticles.map((rel) => (
+            <a
+              key={rel.slug}
+              href={`/guides/${rel.slug}`}
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate(`/guides/${rel.slug}`);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              className="block p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-blue-500 transition-all shadow-sm group"
+            >
+              <span className="text-[11px] font-bold text-blue-600 dark:text-blue-400 uppercase tracking-wider block mb-2">
+                {rel.category} &bull; {rel.readTime}
+              </span>
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white group-hover:text-blue-600 transition-colors line-clamp-2 mb-2">
+                {rel.title}
+              </h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-2">
+                {rel.summary}
+              </p>
+            </a>
+          ))}
+        </div>
+      </section>
 
       {/* Back to Guides CTA */}
       <div className="mt-12 pt-8 border-t border-slate-200 dark:border-slate-800 flex justify-between items-center text-xs sm:text-sm font-semibold">

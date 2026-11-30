@@ -2,6 +2,31 @@
 User-agent: *
 Allow: /
 
-# Host & Sitemap
+# Explicit AI & Search Bots
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: Applebot
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: CCBot
+Allow: /
+
+# Host & Machine Readability
 Host: https://www.pdftowordfree.org
 Sitemap: https://www.pdftowordfree.org/sitemap.xml

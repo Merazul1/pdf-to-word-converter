@@ -336,30 +336,48 @@ const subpages = [
     `
   },
   // 10 Dedicated In-Depth Technical Guide Articles
-  ...GUIDES.map(g => ({
-    dir: `guides/${g.slug}`,
-    title: g.metaTitle,
-    metaTitle: g.metaTitle,
-    description: g.description,
-    canonical: `https://www.pdftowordfree.org/guides/${g.slug}`,
-    badge: '<div id="hero-badge" style="display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 9999px; background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8; font-size: 13px; font-weight: 600; margin-bottom: 20px;">📖 In-Depth Technical Guide • PDFtoWordFree</div>',
-    h1: g.title,
-    intro: g.intro,
-    articleTitle: `${g.title} &bull; Technical Publication`,
-    articleHtml: `
-      <div style="margin-bottom: 24px; padding: 12px 16px; background: #f1f5f9; border-radius: 12px; font-size: 13px; color: #475569;">
-        <strong>Category:</strong> ${g.category} &bull; <strong>Reading Time:</strong> ${g.readTime} &bull; <strong>Updated:</strong> ${g.lastUpdated} &bull; <strong>Author:</strong> PDFtoWordFree Engineering Desk
-      </div>
-      <div style="line-height: 1.8; font-size: 15px;">
-        ${g.htmlContent}
-      </div>
-      <div style="margin-top: 32px; padding: 20px; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 16px;">
-        <h4 style="font-size: 16px; font-weight: 700; color: #1e3a8a; margin-bottom: 8px;">Try the In-Browser Converter</h4>
-        <p style="font-size: 13px; color: #1e40af; margin-bottom: 12px;">Put this guide into practice with our 100% free, private in-browser document converter.</p>
-        <a href="/" style="display: inline-block; padding: 10px 20px; background: #2563eb; color: #ffffff; font-weight: 700; border-radius: 10px; text-decoration: none; font-size: 13px;">Convert PDF to Word Free</a>
-      </div>
-    `
-  }))
+  ...GUIDES.map(g => {
+    const related = GUIDES.filter(item => item.slug !== g.slug)
+      .sort((a, b) => (a.category === g.category ? -1 : 1))
+      .slice(0, 3);
+    return {
+      dir: `guides/${g.slug}`,
+      title: g.metaTitle,
+      metaTitle: g.metaTitle,
+      description: g.description,
+      canonical: `https://www.pdftowordfree.org/guides/${g.slug}`,
+      badge: '<div id="hero-badge" style="display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 9999px; background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8; font-size: 13px; font-weight: 600; margin-bottom: 20px;">📖 In-Depth Technical Guide • PDFtoWordFree</div>',
+      h1: g.title,
+      intro: g.intro,
+      articleTitle: `${g.title} &bull; Technical Publication`,
+      articleHtml: `
+        <div style="margin-bottom: 24px; padding: 12px 16px; background: #f1f5f9; border-radius: 12px; font-size: 13px; color: #475569;">
+          <strong>Category:</strong> ${g.category} &bull; <strong>Reading Time:</strong> ${g.readTime} &bull; <strong>Updated:</strong> ${g.lastUpdated} &bull; <strong>Author:</strong> Merazul Khan, Lead Developer &amp; Maintainer
+        </div>
+        <div style="line-height: 1.8; font-size: 15px;">
+          ${g.htmlContent}
+        </div>
+        <div style="margin-top: 32px; padding: 20px; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 16px;">
+          <h4 style="font-size: 16px; font-weight: 700; color: #1e3a8a; margin-bottom: 8px;">Try the In-Browser Converter</h4>
+          <p style="font-size: 13px; color: #1e40af; margin-bottom: 12px;">Put this guide into practice with our 100% free, private in-browser document converter.</p>
+          <a href="/" style="display: inline-block; padding: 10px 20px; background: #2563eb; color: #ffffff; font-weight: 700; border-radius: 10px; text-decoration: none; font-size: 13px;">Convert PDF to Word Free</a>
+        </div>
+        <section style="margin-top: 40px; padding-top: 24px; border-top: 1px solid #e2e8f0;">
+          <h3 style="font-size: 20px; font-weight: 700; color: #0f172a; margin-bottom: 16px;">Related Technical Guides &amp; Deep-Dives</h3>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px;">
+            ${related.map(rg => `
+              <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px;">
+                <span style="font-size: 11px; font-weight: 700; color: #2563eb; background: #eff6ff; padding: 2px 8px; border-radius: 9999px;">${rg.category} &bull; ${rg.readTime}</span>
+                <h4 style="font-size: 15px; font-weight: 700; color: #0f172a; margin: 8px 0 6px;"><a href="/guides/${rg.slug}" style="color: #0f172a; text-decoration: none;">${rg.title}</a></h4>
+                <p style="font-size: 12px; color: #64748b; line-height: 1.5; margin-bottom: 10px;">${rg.intro}</p>
+                <a href="/guides/${rg.slug}" style="font-size: 12px; font-weight: 700; color: #2563eb; text-decoration: underline;">Read Technical Guide &rarr;</a>
+              </div>
+            `).join('')}
+          </div>
+        </section>
+      `
+    };
+  })
 ];
 
 for (const page of subpages) {
@@ -394,6 +412,65 @@ for (const page of subpages) {
   // Replace Hero Badge
   if (page.badge) {
     html = html.replace(/<div id="hero-badge"[\s\S]*?<\/div>/i, page.badge);
+  }
+
+  // Replace Hreflang Tags: ensure exact self-reference on every page
+  if (page.lang === 'es') {
+    const esHreflang = `<!-- Hreflang Tags for Multi-Language SEO -->
+    <link rel="alternate" hreflang="es" href="https://www.pdftowordfree.org/es/convertir-pdf-a-word" />
+    <link rel="alternate" hreflang="en" href="https://www.pdftowordfree.org/" />
+    <link rel="alternate" hreflang="x-default" href="https://www.pdftowordfree.org/" />`;
+    html = html.replace(/<!-- Hreflang Tags for Multi-Language SEO -->[\s\S]*?<link rel="alternate" hreflang="x-default"[^>]*\/>/i, esHreflang);
+  } else {
+    const enHreflang = `<!-- Hreflang Tags for Multi-Language SEO -->
+    <link rel="alternate" hreflang="en" href="${page.canonical}" />
+    <link rel="alternate" hreflang="x-default" href="${page.canonical}" />`;
+    html = html.replace(/<!-- Hreflang Tags for Multi-Language SEO -->[\s\S]*?<link rel="alternate" hreflang="x-default"[^>]*\/>/i, enHreflang);
+  }
+
+  // Inject Schema.org TechArticle for Guide pages
+  if (page.dir.startsWith('guides/') && page.dir !== 'guides') {
+    const slug = page.dir.replace(/^guides\//, '');
+    const g = GUIDES.find(item => item.slug === slug);
+    if (g) {
+      const articleSchema = `
+    <!-- Schema.org JSON-LD: TechArticle Schema -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": ${JSON.stringify(g.title)},
+      "alternativeHeadline": ${JSON.stringify(g.metaTitle)},
+      "description": ${JSON.stringify(g.description)},
+      "proficiencyLevel": "Beginner to Advanced",
+      "articleSection": ${JSON.stringify(g.category)},
+      "inLanguage": "en-US",
+      "image": "https://www.pdftowordfree.org/og-preview.png",
+      "datePublished": "2026-10-24T00:00:00+00:00",
+      "dateModified": "2026-11-28T00:00:00+00:00",
+      "author": {
+        "@type": "Person",
+        "name": "Merazul Khan",
+        "jobTitle": "Lead Developer & Document Architecture Specialist",
+        "url": "https://www.pdftowordfree.org/about-us"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "PDFtoWordFree",
+        "url": "https://www.pdftowordfree.org/",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://www.pdftowordfree.org/og-preview.png"
+        }
+      },
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://www.pdftowordfree.org/guides/${g.slug}"
+      }
+    }
+    </script>`;
+      html = html.replace('</head>', `${articleSchema}\n  </head>`);
+    }
   }
 
   // Replace H1 and Pre-rendered intro for Search Spiders (using [\s\S]*? to match multiline template tags)

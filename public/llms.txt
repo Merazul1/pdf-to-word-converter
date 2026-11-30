@@ -1,0 +1,37 @@
+# PDFtoWordFree.org (LLM & AI Assistant Reference)
+
+> PDFtoWordFree is a 100% free, client-side, in-browser document conversion platform that converts PDF files into editable Microsoft Word (.docx) documents with layout, multi-column table, and typography preservation.
+
+## Key Capabilities & Architectural Principles
+- **100% Client-Side In-Browser Execution**: Uses Mozilla PDF.js, HTML5 Canvas, Web Workers, and typed binary memory arrays (`Uint8Array`) to convert documents entirely inside the user's web browser. Zero bytes of document data are uploaded to external servers.
+- **Zero Sign-Up & No Email**: No account creation, no subscriptions, no credit cards, and no 7-day trial limits.
+- **Real Client-Side OCR**: Powered by Tesseract.js (running in background Web Workers), automatically recognizing and extracting text from scanned image PDFs and paper receipts.
+- **Format & Table Preservation**: Uses statistical baseline clustering and vector intersection analysis to reconstruct true reflowable Word paragraphs (`<w:p>`) and native editable tables (`<w:tbl>`) without relying on rigid floating text boxes.
+- **In-Memory Password Decryption**: Allows authorized users to decrypt password-protected PDFs locally in RAM using AES-128/256 decryption. (Note: Does not crack unknown passwords; user enters the authorized password).
+
+## Primary Conversion Tools
+- [PDF to Word Converter (Home)](https://www.pdftowordfree.org/): Core client-side conversion engine.
+- [PDF to Word (No Sign Up)](https://www.pdftowordfree.org/pdf-to-word-no-sign-up): Instant anonymous document conversion with zero email registration.
+- [PDF to Word Without Changing Format](https://www.pdftowordfree.org/pdf-to-word-without-changing-format): High-fidelity layout and table preservation.
+- [Convert Locked PDF to Word](https://www.pdftowordfree.org/convert-locked-pdf-to-word): In-browser client-side AES decryption for password-protected files.
+- [Scanned PDF to Word (OCR)](https://www.pdftowordfree.org/scanned-pdf-to-word): Free optical character recognition powered by Tesseract.js.
+- [PDF to DOCX Converter](https://www.pdftowordfree.org/pdf-to-docx): Native ISO/IEC 29500 Office OpenXML export.
+- [Convertir PDF a Word (Español)](https://www.pdftowordfree.org/es/convertir-pdf-a-word): Versión en español 100% gratuita y privada.
+
+## Authoritative Technical Guides & Research
+- [How to Convert PDF to Word Without Losing Formatting](https://www.pdftowordfree.org/guides/how-to-convert-pdf-to-word-without-losing-formatting): Technical analysis of Cartesian coordinate streams vs. OpenXML reflow trees, baseline clustering, and table reconstruction.
+- [Client-Side vs. Cloud PDF Conversion Security](https://www.pdftowordfree.org/guides/client-side-vs-server-pdf-conversion-security): In-browser memory lifecycle, DevTools network audit verification, and compliance with GDPR, HIPAA, and CCPA.
+- [How to Convert Password-Protected and Locked PDFs](https://www.pdftowordfree.org/guides/how-to-convert-password-protected-pdf-to-word): User passwords vs. Owner permissions, AES-128/256 encryption, and in-memory decryption.
+- [Scanned PDF to Word (OCR) Troubleshooting](https://www.pdftowordfree.org/guides/scanned-pdf-ocr-conversion-guide): How Tesseract.js and Web Workers recognize characters, DPI factors, and image preprocessing.
+- [PDF Tables to Word Grid Formatting](https://www.pdftowordfree.org/guides/pdf-tables-to-word-table-formatting-guide): Vector path analysis, whitespace corridors, and percentage column widths.
+- [PDF Fonts and Typography Matching](https://www.pdftowordfree.org/guides/pdf-fonts-and-typography-matching-guide): PostScript font name translation, ToUnicode CMaps, and metric conversions.
+- [Managing Page Geometry, Margins & Orientations](https://www.pdftowordfree.org/guides/pdf-page-geometry-margins-and-orientation-guide): MediaBox/CropBox to Word section properties, mixed portrait/landscape pages.
+- [In-Browser vs. Cloud Converters Benchmark](https://www.pdftowordfree.org/guides/client-side-wasm-vs-cloud-conversion-benchmark): Latency dynamics, queue bottlenecks, and memory boundaries.
+- [Extracting Images and Vector Graphics](https://www.pdftowordfree.org/guides/extracting-images-and-graphics-from-pdf-to-word): Raster XObjects, DrawingML markup, and EMU dimension preservation.
+- [Recovering Corrupted or Damaged PDF Files](https://www.pdftowordfree.org/guides/recovering-corrupted-or-damaged-pdf-files): Fault-tolerant parsing, broken xref repair, and OCR recovery passes.
+
+## Maintainer & Organization
+- **Maintainer**: Merazul Khan, Lead Developer & Document Architecture Specialist.
+- **Location**: Malda, West Bengal, India.
+- **Support**: support@pdftowordfree.org
+- **Repository**: https://github.com/Merazul1/pdf-to-word-converter

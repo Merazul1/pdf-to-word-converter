@@ -114,14 +114,14 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenConsent }) => 
             <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white mb-3">
               Knowledge Base &amp; Guides
             </h4>
-            <ul className="space-y-2 text-xs sm:text-sm">
+            <ul className="space-y-1.5 text-xs sm:text-sm">
               <li>
                 <a
                   href="/guides"
                   onClick={(e) => handleLink(e, '/guides')}
                   className="text-blue-600 dark:text-blue-400 font-bold hover:underline"
                 >
-                  All Technical Guides &rarr;
+                  All 10 Technical Guides &rarr;
                 </a>
               </li>
               <li>
@@ -158,6 +158,60 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenConsent }) => 
                   className="text-slate-500 hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400 transition-colors"
                 >
                   OCR &amp; Scanned PDF Guide
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/guides/pdf-tables-to-word-table-formatting-guide"
+                  onClick={(e) => handleLink(e, '/guides/pdf-tables-to-word-table-formatting-guide')}
+                  className="text-slate-500 hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400 transition-colors"
+                >
+                  PDF Tables &amp; Grid Formatting
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/guides/pdf-fonts-and-typography-matching-guide"
+                  onClick={(e) => handleLink(e, '/guides/pdf-fonts-and-typography-matching-guide')}
+                  className="text-slate-500 hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400 transition-colors"
+                >
+                  Font Matching &amp; Glyphs
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/guides/pdf-page-geometry-margins-and-orientation-guide"
+                  onClick={(e) => handleLink(e, '/guides/pdf-page-geometry-margins-and-orientation-guide')}
+                  className="text-slate-500 hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400 transition-colors"
+                >
+                  Page Geometry &amp; Margins
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/guides/client-side-wasm-vs-cloud-conversion-benchmark"
+                  onClick={(e) => handleLink(e, '/guides/client-side-wasm-vs-cloud-conversion-benchmark')}
+                  className="text-slate-500 hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400 transition-colors"
+                >
+                  Client-Side vs Cloud Benchmark
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/guides/extracting-images-and-graphics-from-pdf-to-word"
+                  onClick={(e) => handleLink(e, '/guides/extracting-images-and-graphics-from-pdf-to-word')}
+                  className="text-slate-500 hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400 transition-colors"
+                >
+                  Extract Images &amp; Graphics
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/guides/recovering-corrupted-or-damaged-pdf-files"
+                  onClick={(e) => handleLink(e, '/guides/recovering-corrupted-or-damaged-pdf-files')}
+                  className="text-slate-500 hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400 transition-colors"
+                >
+                  Recover Damaged PDF Files
                 </a>
               </li>
             </ul>
