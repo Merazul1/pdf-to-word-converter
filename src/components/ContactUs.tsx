@@ -11,13 +11,58 @@ export const ContactUs: React.FC<ContactUsProps> = ({ onNavigate }) => {
     email: '',
     topic: 'general',
     message: '',
+    honey: '',
   });
   const [submitted, setSubmitted] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.name || !formData.email || !formData.message) return;
-    setSubmitted(true);
+    if (formData.honey) return; // Honeypot spam check
+
+    setSending(true);
+    setError(null);
+
+    const topicLabels: Record<string, string> = {
+      general: 'General Inquiry & Feedback',
+      layout: 'Formatting or Layout Issue',
+      privacy: 'Privacy & Data Questions',
+      partnership: 'Advertising & Partnerships',
+    };
+
+    try {
+      const response = await fetch('https://formsubmit.co/ajax/support@pdftowordfree.org', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          name: formData.name,
+          email: formData.email,
+          _replyto: formData.email,
+          _subject: `[PDFtoWordFree] ${topicLabels[formData.topic] || formData.topic} — from ${formData.name}`,
+          topic: topicLabels[formData.topic] || formData.topic,
+          message: formData.message,
+          _template: 'table',
+        }),
+      });
+
+      const data = await response.json();
+      if (!response.ok || data.success === 'false') {
+        throw new Error(data.message || 'Unable to send message right now.');
+      }
+
+      setSubmitted(true);
+    } catch {
+      setError(
+        'Could not send message automatically. Please email support@pdftowordfree.org directly.'
+      );
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -111,7 +156,8 @@ export const ContactUs: React.FC<ContactUsProps> = ({ onNavigate }) => {
               <button
                 onClick={() => {
                   setSubmitted(false);
-                  setFormData({ name: '', email: '', topic: 'general', message: '' });
+                  setError(null);
+                  setFormData({ name: '', email: '', topic: 'general', message: '', honey: '' });
                 }}
                 className="mt-6 px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-medium text-sm transition-colors"
               >
@@ -120,6 +166,16 @@ export const ContactUs: React.FC<ContactUsProps> = ({ onNavigate }) => {
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-6">
+              <input
+                type="text"
+                name="_honey"
+                value={formData.honey}
+                onChange={(e) => setFormData({ ...formData, honey: e.target.value })}
+                tabIndex={-1}
+                autoComplete="off"
+                className="hidden"
+                aria-hidden="true"
+              />
               <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">
                 Send us a Message
               </h2>
@@ -187,12 +243,25 @@ export const ContactUs: React.FC<ContactUsProps> = ({ onNavigate }) => {
                 />
               </div>
 
+              {error && (
+                <div className="flex items-start gap-2.5 p-4 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/60 text-red-700 dark:text-red-300 text-sm">
+                  <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" />
+                  <span>
+                    {error}{' '}
+                    <a href="mailto:support@pdftowordfree.org" className="underline font-semibold">
+                      support@pdftowordfree.org
+                    </a>
+                  </span>
+                </div>
+              )}
+
               <button
                 type="submit"
-                className="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm shadow-lg shadow-blue-500/25 transition-all flex items-center justify-center gap-2"
+                disabled={sending}
+                className="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-60 disabled:cursor-not-allowed text-white font-semibold text-sm shadow-lg shadow-blue-500/25 transition-all flex items-center justify-center gap-2"
               >
                 <Send className="w-4 h-4" />
-                <span>Submit Message</span>
+                <span>{sending ? 'Sending...' : 'Submit Message'}</span>
               </button>
             </form>
           )}
