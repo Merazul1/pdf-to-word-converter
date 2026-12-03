@@ -16,14 +16,55 @@ export const ContactUs: React.FC<ContactUsProps> = ({ onNavigate }) => {
   const [submitted, setSubmitted] = useState(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<{
+    name?: string;
+    email?: string;
+    message?: string;
+  }>({});
+
+  const validateForm = () => {
+    const errors: { name?: string; email?: string; message?: string } = {};
+    const trimmedName = formData.name.trim();
+    const trimmedEmail = formData.email.trim();
+    const trimmedMessage = formData.message.trim();
+
+    if (!trimmedName) {
+      errors.name = 'Please enter your name.';
+    } else if (trimmedName.length < 2) {
+      errors.name = 'Name must be at least 2 characters.';
+    } else if (trimmedName.length > 100) {
+      errors.name = 'Name must be 100 characters or fewer.';
+    }
+
+    if (!trimmedEmail) {
+      errors.email = 'Please enter your email address.';
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(trimmedEmail)) {
+      errors.email = 'Please enter a valid email address (e.g. name@example.com).';
+    }
+
+    if (!trimmedMessage) {
+      errors.message = 'Please enter a message.';
+    } else if (trimmedMessage.length < 10) {
+      errors.message = 'Message must be at least 10 characters.';
+    } else if (trimmedMessage.length > 5000) {
+      errors.message = 'Message must be 5,000 characters or fewer.';
+    }
+
+    setFieldErrors(errors);
+    return Object.keys(errors).length === 0;
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.name || !formData.email || !formData.message) return;
     if (formData.honey) return; // Honeypot spam check
+    if (!validateForm()) return;
 
     setSending(true);
     setError(null);
+
+    const trimmedName = formData.name.trim();
+    const trimmedEmail = formData.email.trim();
+    const trimmedMessage = formData.message.trim();
 
     const topicLabels: Record<string, string> = {
       general: 'General Inquiry & Feedback',
@@ -40,12 +81,12 @@ export const ContactUs: React.FC<ContactUsProps> = ({ onNavigate }) => {
           Accept: 'application/json',
         },
         body: JSON.stringify({
-          name: formData.name,
-          email: formData.email,
-          _replyto: formData.email,
-          _subject: `[PDFtoWordFree] ${topicLabels[formData.topic] || formData.topic} — from ${formData.name}`,
+          name: trimmedName,
+          email: trimmedEmail,
+          _replyto: trimmedEmail,
+          _subject: `[PDFtoWordFree] ${topicLabels[formData.topic] || formData.topic} — from ${trimmedName}`,
           topic: topicLabels[formData.topic] || formData.topic,
-          message: formData.message,
+          message: trimmedMessage,
           _template: 'table',
         }),
       });
@@ -157,6 +198,7 @@ export const ContactUs: React.FC<ContactUsProps> = ({ onNavigate }) => {
                 onClick={() => {
                   setSubmitted(false);
                   setError(null);
+                  setFieldErrors({});
                   setFormData({ name: '', email: '', topic: 'general', message: '', honey: '' });
                 }}
                 className="mt-6 px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-medium text-sm transition-colors"
@@ -165,7 +207,7 @@ export const ContactUs: React.FC<ContactUsProps> = ({ onNavigate }) => {
               </button>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="space-y-6">
+            <form onSubmit={handleSubmit} noValidate className="space-y-6">
               <input
                 type="text"
                 name="_honey"
@@ -191,11 +233,23 @@ export const ContactUs: React.FC<ContactUsProps> = ({ onNavigate }) => {
                   <input
                     type="text"
                     required
+                    maxLength={100}
+                    aria-invalid={Boolean(fieldErrors.name)}
                     value={formData.name}
-                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                    onChange={(e) => {
+                      setFormData({ ...formData, name: e.target.value });
+                      if (fieldErrors.name) setFieldErrors({ ...fieldErrors, name: undefined });
+                    }}
                     placeholder="e.g. Jane Doe"
-                    className="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className={`w-full px-4 py-3 rounded-xl border bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 ${
+                      fieldErrors.name
+                        ? 'border-red-500 focus:ring-red-500'
+                        : 'border-slate-200 dark:border-slate-700 focus:ring-blue-500'
+                    }`}
                   />
+                  {fieldErrors.name && (
+                    <p className="mt-1.5 text-xs text-red-600 dark:text-red-400">{fieldErrors.name}</p>
+                  )}
                 </div>
 
                 <div>
@@ -205,11 +259,22 @@ export const ContactUs: React.FC<ContactUsProps> = ({ onNavigate }) => {
                   <input
                     type="email"
                     required
+                    aria-invalid={Boolean(fieldErrors.email)}
                     value={formData.email}
-                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                    onChange={(e) => {
+                      setFormData({ ...formData, email: e.target.value });
+                      if (fieldErrors.email) setFieldErrors({ ...fieldErrors, email: undefined });
+                    }}
                     placeholder="e.g. jane@example.com"
-                    className="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className={`w-full px-4 py-3 rounded-xl border bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 ${
+                      fieldErrors.email
+                        ? 'border-red-500 focus:ring-red-500'
+                        : 'border-slate-200 dark:border-slate-700 focus:ring-blue-500'
+                    }`}
                   />
+                  {fieldErrors.email && (
+                    <p className="mt-1.5 text-xs text-red-600 dark:text-red-400">{fieldErrors.email}</p>
+                  )}
                 </div>
               </div>
 
@@ -230,17 +295,34 @@ export const ContactUs: React.FC<ContactUsProps> = ({ onNavigate }) => {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-2">
-                  Message *
-                </label>
+                <div className="flex items-center justify-between mb-2">
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
+                    Message *
+                  </label>
+                  <span className="text-[11px] text-slate-400">
+                    {formData.message.trim().length} / 5000
+                  </span>
+                </div>
                 <textarea
                   required
                   rows={5}
+                  maxLength={5000}
+                  aria-invalid={Boolean(fieldErrors.message)}
                   value={formData.message}
-                  onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                  placeholder="Describe your question or how we can assist..."
-                  className="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  onChange={(e) => {
+                    setFormData({ ...formData, message: e.target.value });
+                    if (fieldErrors.message) setFieldErrors({ ...fieldErrors, message: undefined });
+                  }}
+                  placeholder="Describe your question or how we can assist (min. 10 characters)..."
+                  className={`w-full px-4 py-3 rounded-xl border bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 ${
+                    fieldErrors.message
+                      ? 'border-red-500 focus:ring-red-500'
+                      : 'border-slate-200 dark:border-slate-700 focus:ring-blue-500'
+                  }`}
                 />
+                {fieldErrors.message && (
+                  <p className="mt-1.5 text-xs text-red-600 dark:text-red-400">{fieldErrors.message}</p>
+                )}
               </div>
 
               {error && (
