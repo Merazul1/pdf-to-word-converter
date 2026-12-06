@@ -439,6 +439,10 @@ for (const page of subpages) {
     {
       "@context": "https://schema.org",
       "@type": "Article",
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://www.pdftowordfree.org/guides/${g.slug}"
+      },
       "headline": ${JSON.stringify(g.title)},
       "alternativeHeadline": ${JSON.stringify(g.metaTitle)},
       "description": ${JSON.stringify(g.description)},

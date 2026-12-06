@@ -30,6 +30,13 @@ export const guide4 = {
       <p><em>"Merazul, I uploaded a signed paper contract from my office scanner. The conversion completed in two seconds, but when I opened the Word file, there were no editable words! It was just a giant picture pasted onto the page that I couldn't highlight or edit. What gives?"</em></p>
       <p>Or worse: users would open the Word file and see a big message saying <em>"No extractable text found."</em></p>
       <p>If this has happened to you, you are not alone. It is the single most common frustration people run into when converting PDFs. Most people assume that if a document ends with <code>.pdf</code> and has words visible on the screen, any software should be able to read those words. But to a computer program, a scanned PDF does not contain text at all—it is merely a digital photograph wrapped in a PDF wrapper.</p>
+      <h3>Quick 10-Second Test: Is Your PDF Scanned or Text-Based?</h3>
+      <ol>
+        <li>Open the PDF in your browser or Adobe Reader.</li>
+        <li>Try highlighting a single sentence with your cursor.</li>
+        <li>Press <code>Ctrl + F</code> (or <code>Cmd + F</code> on Mac) and search for a common word visible on the page.</li>
+      </ol>
+      <p>If you cannot highlight individual words or the search finds zero matches, your PDF is a raster scan and needs OCR. If you can select text cleanly, a standard conversion is all you need.</p>
     </section>
 
     <section id="vector-text-vs-raster-bitmaps" class="guide-section">
@@ -113,7 +120,43 @@ const gray = 0.299 * red + 0.587 * green + 0.114 * blue;</code></pre>
       <p>If someone compressed a scan into a tiny 500KB PDF to email it, the image compression often blurs the fine strokes of characters. If the letter "c" blurs into "o" or "rn" blurs into "m", the OCR engine will guess the wrong character.</p>
 
       <h3>4. Handwritten Cursive vs. Printed Text</h3>
-      <p>Standard OCR models are trained on printed, typed typographic fonts (Times New Roman, Arial, Helvetica, Courier). They perform exceptionally well on printed invoices, printed receipts, contracts, and books. However, human cursive handwriting varies wildly from person to person. While printed text usually hits 95-99% accuracy, loose cursive handwriting will have significantly lower recognition rates.</p>
+      <p>Standard OCR models are trained on printed, typed typographic fonts (Times New Roman, Arial, Helvetica, Courier). They perform exceptionally well on printed invoices, printed receipts, contracts, and books. However, human cursive handwriting varies wildly from person to person. While printed text usually hits high accuracy, loose cursive handwriting has significantly lower recognition rates.</p>
+
+      <h3>What Converts Well (and What Doesn't)</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Content Type</th>
+            <th>Expected OCR Result</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Clean printed or laser-typed text</td>
+            <td>Very good — clean, editable paragraphs</td>
+          </tr>
+          <tr>
+            <td>Simple tables with clear borders</td>
+            <td>Good — may need minor column tweaks in Word</td>
+          </tr>
+          <tr>
+            <td>Multi-column layouts</td>
+            <td>Fair — columns can occasionally merge</td>
+          </tr>
+          <tr>
+            <td>Handwriting</td>
+            <td>Poor — OCR models are built for printed type</td>
+          </tr>
+          <tr>
+            <td>Stamps, signatures, watermarks</td>
+            <td>Kept as graphics or misread if overlapping text</td>
+          </tr>
+          <tr>
+            <td>Very small or faded print</td>
+            <td>Poor — rescan at 300 DPI for better contrast</td>
+          </tr>
+        </tbody>
+      </table>
     </section>
 
     <section id="troubleshooting-bad-scans" class="guide-section">
