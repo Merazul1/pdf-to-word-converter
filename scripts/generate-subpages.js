@@ -428,21 +428,20 @@ for (const page of subpages) {
     html = html.replace(/<!-- Hreflang Tags for Multi-Language SEO -->[\s\S]*?<link rel="alternate" hreflang="x-default"[^>]*\/>/i, enHreflang);
   }
 
-  // Inject Schema.org TechArticle for Guide pages
+  // Inject Schema.org Article for Guide pages
   if (page.dir.startsWith('guides/') && page.dir !== 'guides') {
     const slug = page.dir.replace(/^guides\//, '');
     const g = GUIDES.find(item => item.slug === slug);
     if (g) {
       const articleSchema = `
-    <!-- Schema.org JSON-LD: TechArticle Schema -->
+    <!-- Schema.org JSON-LD: Article Schema -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@type": "TechArticle",
+      "@type": "Article",
       "headline": ${JSON.stringify(g.title)},
       "alternativeHeadline": ${JSON.stringify(g.metaTitle)},
       "description": ${JSON.stringify(g.description)},
-      "proficiencyLevel": "Beginner to Advanced",
       "articleSection": ${JSON.stringify(g.category)},
       "inLanguage": "en-US",
       "image": "https://www.pdftowordfree.org/og-preview.png",
