@@ -465,10 +465,6 @@ for (const page of subpages) {
           "@type": "ImageObject",
           "url": "https://www.pdftowordfree.org/og-preview.png"
         }
-      },
-      "mainEntityOfPage": {
-        "@type": "WebPage",
-        "@id": "https://www.pdftowordfree.org/guides/${g.slug}"
       }
     }
     </script>`;
